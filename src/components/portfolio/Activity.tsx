@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Activity as ActivityIcon, Code2, Flame } from "lucide-react";
-import { Card, Reveal, SectionHeading } from "./Reveal";
+import { Card, FillHeading, Reveal, SectionHeading } from "./Reveal";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 interface LeetCodeStats {
@@ -273,9 +273,7 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
               {activityConfig.kicker}
             </span>
           </div>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-4xl lg:text-5xl font-bold uppercase leading-[1.02] tracking-tight">
-            {activityConfig.heading}
-          </h2>
+          <FillHeading>{activityConfig.heading}</FillHeading>
         </div>
       </Reveal>
 

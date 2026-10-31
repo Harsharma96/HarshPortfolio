@@ -43,9 +43,9 @@ export function Hero() {
         <div className="grid grid-cols-[125px_1fr] xs:grid-cols-[145px_1fr] sm:grid-cols-2 gap-2 xs:gap-2.5 sm:gap-4 lg:contents items-stretch">
           <motion.div
             className="h-full"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, x: -20, y: 30 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
           >
             <AvatarCard3D
               imgSrc={imgSrc}
@@ -60,9 +60,9 @@ export function Hero() {
 
           <motion.div
             className="h-full"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, x: -14, y: 30 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ duration: 1, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
             <Card className="flex h-full flex-col justify-between p-3 xs:p-4 sm:p-8 xl:p-12 2xl:p-14 rounded-[26px] sm:rounded-[36px] xl:rounded-[42px]">
               <div>
@@ -134,9 +134,9 @@ export function Hero() {
 
         <motion.div
           className="h-full"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, x: 14, y: 30 }}
+          animate={{ opacity: 1, x: 0, y: 0 }}
+          transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
         >
           <Card className="flex h-full flex-col justify-between p-3.5 sm:p-6 xl:p-8 rounded-[26px] sm:rounded-[36px] xl:rounded-[42px]">
             <div>

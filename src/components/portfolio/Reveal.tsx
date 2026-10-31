@@ -1,29 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import type { ReactNode } from "react";
 
 export function Reveal({
   children,
   delay = 0,
   y = 16,
+  x = -12,
   scale = 1,
   className = "",
 }: {
   children: ReactNode;
   delay?: number;
   y?: number;
+  x?: number;
   scale?: number;
   className?: string;
 }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, x, y }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, margin: "0px" }}
-      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
@@ -118,34 +127,74 @@ export function Label({ children }: { children: ReactNode }) {
   );
 }
 
+const HEADING_TEXT =
+  "font-[family-name:var(--font-display)] text-3xl sm:text-5xl lg:text-7xl font-bold uppercase leading-[1.02] tracking-tight [text-wrap:balance]";
+
+// Big display heading: shows as an outline, then fills in solid from left to right as it scrolls into view
+export function FillHeading({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.95", "start 0.4"] });
+  // Spring smooths native wheel steps so the fill glides
+  const smooth = useSpring(scrollYProgress, { stiffness: 110, damping: 26, mass: 0.4, restDelta: 0.0005 });
+  const inset = useTransform(smooth, [0, 1], [100, 0]);
+  const clip = useMotionTemplate`inset(0 ${inset}% 0 0)`;
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, x: -12, y: 18 }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className={`relative ${className}`}
+    >
+      {/* Fill colour stays inherited (currentColor), so the outline works on light and dark cards */}
+      <h2
+        className={HEADING_TEXT}
+        style={{
+          WebkitTextFillColor: "transparent",
+          WebkitTextStroke: "1.5px color-mix(in oklab, currentColor 45%, transparent)",
+        }}
+      >
+        {children}
+      </h2>
+      <motion.span
+        aria-hidden
+        style={{ clipPath: reduceMotion ? "none" : clip }}
+        className={`absolute inset-0 block ${HEADING_TEXT}`}
+      >
+        {children}
+      </motion.span>
+    </motion.div>
+  );
+}
+
 export function SectionHeading({
   children,
   kicker,
+  aside,
 }: {
   children: ReactNode;
   kicker?: string;
+  aside?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2 sm:gap-3">
-      {kicker ? (
-        <motion.div
-          initial={{ opacity: 0, x: -12 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Label>{kicker}</Label>
-        </motion.div>
-      ) : null}
-      <motion.h2
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        className="font-[family-name:var(--font-display)] text-2xl sm:text-4xl lg:text-5xl font-bold uppercase leading-[1.02] tracking-tight"
-      >
-        {children}
-      </motion.h2>
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex min-w-0 flex-col items-start gap-2 sm:gap-3">
+        {kicker ? (
+          <motion.div
+            initial={{ opacity: 0, x: -16, y: 8 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Label>{kicker}</Label>
+          </motion.div>
+        ) : null}
+        <FillHeading>{children}</FillHeading>
+      </div>
+      {aside}
     </div>
   );
 }

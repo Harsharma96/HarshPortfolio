@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "@/styles.css";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { Toaster } from "sonner";
@@ -47,6 +48,18 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-foreground selection:text-background">
+        <Script
+          id="portfolio-scroll-reset"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `if (window.location.pathname === "/") {
+              if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+              window.addEventListener("pageshow", () => {
+                window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+              }, { once: true });
+            }`,
+          }}
+        />
         <PortfolioProvider>
           {children}
           <Toaster position="top-right" richColors />

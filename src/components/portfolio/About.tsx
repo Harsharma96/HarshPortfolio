@@ -20,10 +20,10 @@ export function About() {
               {about.paragraphs.map((para, idx) => (
                 <motion.p
                   key={idx}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, x: -10, y: 14 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 0.15 + idx * 0.1 }}
+                  transition={{ duration: 0.75, delay: 0.15 + idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {para}
                 </motion.p>

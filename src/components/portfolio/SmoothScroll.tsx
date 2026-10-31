@@ -11,7 +11,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     // High-performance smooth scrolling for all internal anchor links (#about, #skills, etc.)
     const handleAnchorClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement).closest("a");
+      const target = e.target instanceof Element ? e.target.closest("a") : null;
       if (
         target &&
         target.hash &&

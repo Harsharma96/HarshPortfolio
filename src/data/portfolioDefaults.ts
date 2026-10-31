@@ -21,6 +21,23 @@ export interface RoadmapStep {
   text: string;
 }
 
+// Wireframe illustration shown on the project card ("auto" picks one by position)
+export type ProjectVisual = "auto" | "dashboard" | "modules" | "mobile" | "landing";
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  tech: string[];
+  liveUrl: string;
+  githubUrl: string;
+  images: string[];
+  role: string;
+  visual: ProjectVisual;
+  steps: RoadmapStep[];
+}
+
 export interface PortfolioData {
   hero: {
     greeting: string[];
@@ -50,14 +67,7 @@ export interface PortfolioData {
   project: {
     kicker: string;
     heading: string;
-    title: string;
-    subtitle: string;
-    description: string;
-    tech: string[];
-    liveUrl: string;
-    githubUrl: string;
-    accordionTitle: string;
-    steps: RoadmapStep[];
+    items: ProjectItem[];
   };
   activity: {
     kicker: string;
@@ -143,20 +153,27 @@ export const defaultPortfolioData: PortfolioData = {
   project: {
     kicker: "04 — Projects",
     heading: "Selected work",
-    title: "FoodEat",
-    subtitle: "Food Ordering Web Application",
-    description:
-      "FoodEat is a modern and responsive food ordering web application designed with an attractive animated interface and interactive food cards. The platform includes core e-commerce functionality such as shopping cart management and an end-to-end ordering flow.",
-    tech: ["Next.js", ".NET", "MySQL"],
-    liveUrl: "https://foodeatwebsite.vercel.app",
-    githubUrl: "https://github.com/Harsharma96/ReadytoEatWebsite",
-    accordionTitle: "FoodEat — from idea to web application",
-    steps: [
-      { n: "01", title: "Concept", text: "Modern food ordering experience." },
-      { n: "02", title: "Frontend", text: "Built using Next.js with responsive and interactive UI." },
-      { n: "03", title: "Backend", text: "Developed using .NET." },
-      { n: "04", title: "Database", text: "MySQL used for data storage and management." },
-      { n: "05", title: "UX", text: "Focused on responsiveness, performance and user engagement." },
+    items: [
+      {
+        id: "foodeat",
+        title: "FoodEat",
+        subtitle: "Food Ordering Web Application",
+        description:
+          "FoodEat is a modern and responsive food ordering web application designed with an attractive animated interface and interactive food cards. The platform includes core e-commerce functionality such as shopping cart management and an end-to-end ordering flow.",
+        tech: ["Next.js", ".NET", "MySQL"],
+        liveUrl: "https://foodeatwebsite.vercel.app",
+        githubUrl: "https://github.com/Harsharma96/ReadytoEatWebsite",
+        images: ["/foodeat.jpg"],
+        role: "Full-stack developer",
+        visual: "landing",
+        steps: [
+          { n: "01", title: "Concept", text: "Modern food ordering experience." },
+          { n: "02", title: "Frontend", text: "Built using Next.js with responsive and interactive UI." },
+          { n: "03", title: "Backend", text: "Developed using .NET." },
+          { n: "04", title: "Database", text: "MySQL used for data storage and management." },
+          { n: "05", title: "UX", text: "Focused on responsiveness, performance and user engagement." },
+        ],
+      },
     ],
   },
   activity: {
@@ -198,3 +215,55 @@ export const defaultPortfolioData: PortfolioData = {
     },
   },
 };
+
+export function createProjectItem(overrides: Partial<ProjectItem> = {}): ProjectItem {
+  return {
+    id: overrides.id || `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+    title: overrides.title ?? "New Project",
+    subtitle: overrides.subtitle ?? "Project Category",
+    description: overrides.description ?? "",
+    tech: Array.isArray(overrides.tech) ? overrides.tech : [],
+    liveUrl: overrides.liveUrl ?? "",
+    githubUrl: overrides.githubUrl ?? "",
+    images: Array.isArray(overrides.images) ? overrides.images : [],
+    role: overrides.role ?? "",
+    visual: overrides.visual ?? "auto",
+    steps: Array.isArray(overrides.steps) ? overrides.steps : [],
+  };
+}
+
+// Accepts both the current `{ kicker, heading, items }` shape and the legacy
+// single-project shape (`{ title, subtitle, ..., steps }`) saved by older versions.
+export function normalizeProjectSection(raw: unknown): PortfolioData["project"] {
+  const defaults = defaultPortfolioData.project;
+  if (!raw || typeof raw !== "object") return defaults;
+  const r = raw as Record<string, unknown>;
+
+  let items: ProjectItem[];
+  if (Array.isArray(r.items)) {
+    items = r.items.map((it) => createProjectItem(it as Partial<ProjectItem>));
+  } else if (typeof r.title === "string") {
+    const legacy = r as Partial<ProjectItem>;
+    items = [
+      createProjectItem({
+        ...defaults.items[0],
+        id: "foodeat",
+        title: legacy.title,
+        subtitle: legacy.subtitle ?? defaults.items[0].subtitle,
+        description: legacy.description ?? defaults.items[0].description,
+        tech: legacy.tech ?? defaults.items[0].tech,
+        liveUrl: legacy.liveUrl ?? defaults.items[0].liveUrl,
+        githubUrl: legacy.githubUrl ?? defaults.items[0].githubUrl,
+        steps: legacy.steps ?? defaults.items[0].steps,
+      }),
+    ];
+  } else {
+    items = defaults.items;
+  }
+
+  return {
+    kicker: typeof r.kicker === "string" ? r.kicker : defaults.kicker,
+    heading: typeof r.heading === "string" ? r.heading : defaults.heading,
+    items,
+  };
+}
