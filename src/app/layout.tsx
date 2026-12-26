@@ -112,14 +112,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-accent="ocean"
+      data-accent="sunset"
       suppressHydrationWarning
-      className={`${archivoBlack.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable}`}
+      className={`dark ${archivoBlack.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable}`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("harsh_theme");if(t==="dark")document.documentElement.classList.add("dark");var a=localStorage.getItem("harsh_accent");if(a)document.documentElement.dataset.accent=a;}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("harsh_theme");if(t==="light"){document.documentElement.classList.remove("dark");}else{document.documentElement.classList.add("dark");}document.documentElement.dataset.accent="sunset";}catch(e){}})();`,
           }}
         />
         <link
