@@ -131,10 +131,10 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Hairline Divider (tightened gap) */}
+        {/* Hairline Divider */}
         <div className="relative z-10 mt-6 sm:mt-8 border-t border-white/12" aria-hidden="true" />
 
-        {/* Cinematic Spotlight + 3D Parallax Wordmark (ZERO clipping, ZERO shadow, ZERO blur) */}
+        {/* Monumental Full-Width Clean Wordmark + Cinematic Mouse Spotlight (ZERO stroke artifacts, ZERO clipping) */}
         <CinematicWordmark name={wordmarkText} />
 
         {/* Bottom Hairline Bar */}
@@ -161,7 +161,7 @@ export function Footer() {
   );
 }
 
-/* ───────── Cinematic Dual-Layer Spotlight Wordmark ───────── */
+/* ───────── Full-Width Clean Editorial Wordmark + Cinematic Color Spotlight ───────── */
 
 function CinematicWordmark({ name }: { name: string }) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -186,8 +186,8 @@ function CinematicWordmark({ name }: { name: string }) {
     const t = targetRef.current;
     const c = currentRef.current;
 
-    const targetRx = t.active ? (0.5 - t.y / 100) * 11 : 0;
-    const targetRy = t.active ? (t.x / 100 - 0.5) * 12 : 0;
+    const targetRx = t.active ? (0.5 - t.y / 100) * 10 : 0;
+    const targetRy = t.active ? (t.x / 100 - 0.5) * 10 : 0;
 
     c.x += (t.x - c.x) * 0.14;
     c.y += (t.y - c.y) * 0.14;
@@ -195,19 +195,19 @@ function CinematicWordmark({ name }: { name: string }) {
     c.ry += (targetRy - c.ry) * 0.12;
 
     if (revealRef.current) {
-      const radius = t.active ? "230px" : "180px";
-      const mask = `radial-gradient(circle ${radius} at ${c.x.toFixed(1)}% ${c.y.toFixed(1)}%, #000 0%, #000 42%, transparent 100%)`;
+      const radius = t.active ? "260px" : "210px";
+      const mask = `radial-gradient(circle ${radius} at ${c.x.toFixed(1)}% ${c.y.toFixed(1)}%, #000 0%, #000 45%, transparent 100%)`;
       revealRef.current.style.webkitMaskImage = mask;
       revealRef.current.style.maskImage = mask;
     }
 
     if (tiltRef.current) {
-      tiltRef.current.style.transform = `perspective(1200px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg) translate3d(${((c.x - 50) * 0.14).toFixed(1)}px, ${((c.y - 50) * 0.08).toFixed(1)}px, 0)`;
+      tiltRef.current.style.transform = `perspective(1200px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg) translate3d(${((c.x - 50) * 0.12).toFixed(1)}px, ${((c.y - 50) * 0.06).toFixed(1)}px, 0)`;
     }
 
     if (lineRef.current) {
-      lineRef.current.style.transform = `translate3d(${((c.x - 50) * 0.72).toFixed(1)}%, 0, 0) scaleX(${t.active ? 0.42 : 0.16})`;
-      lineRef.current.style.opacity = t.active ? "1" : "0.28";
+      lineRef.current.style.transform = `translate3d(${((c.x - 50) * 0.72).toFixed(1)}%, 0, 0) scaleX(${t.active ? 0.45 : 0.18})`;
+      lineRef.current.style.opacity = t.active ? "1" : "0.3";
     }
 
     const done =
@@ -254,15 +254,13 @@ function CinematicWordmark({ name }: { name: string }) {
     flashTimer.current = setTimeout(() => setFlash(false), 900);
   };
 
-  // Dynamic font size calibrated for 9-letter uppercase "HARSHARMA" with ZERO overflow on mobile or desktop
-  const len = Math.max(3, name.length);
-  const vw = Math.min(18, 102 / len);
-  const fontSizeStyle = {
-    fontSize: `clamp(2.25rem, ${vw.toFixed(1)}vw, 10.25rem)`,
-  };
-
+  // Container-query width (`cqw`) scales HARSHARMA. cleanly edge-to-edge on EVERY screen size
   const wordClasses =
-    "block whitespace-nowrap uppercase font-[family-name:var(--font-sans)] font-extrabold leading-[1.12] tracking-[-0.04em] px-[0.12em]";
+    "block whitespace-nowrap uppercase font-[family-name:var(--font-sans)] font-extrabold leading-[1.08] tracking-[-0.045em] px-[0.06em]";
+
+  const fontSizeStyle: React.CSSProperties = {
+    fontSize: "clamp(2.4rem, 14.2cqw, 16rem)",
+  };
 
   return (
     <div
@@ -272,22 +270,25 @@ function CinematicWordmark({ name }: { name: string }) {
       onPointerLeave={handlePointerLeave}
       onClick={handleClick}
       role="presentation"
-      className="relative z-10 flex flex-col items-center justify-center py-3 sm:py-5 lg:py-6 select-none cursor-pointer overflow-visible"
+      className="relative z-10 w-full flex flex-col items-center justify-center py-3 sm:py-5 lg:py-6 select-none cursor-pointer overflow-visible"
+      style={{ containerType: "inline-size" }}
     >
-      {/* Inner 3D tilt plane (no per-letter overflow/will-change -> ZERO curve slicing!) */}
+      {/* Inner 3D tilt plane — ZERO text-stroke, ZERO overlapping triangle artifacts, ZERO clipping */}
       <div
         ref={tiltRef}
         className="relative inline-grid place-items-center overflow-visible"
         style={{ transform: "perspective(1200px) rotateX(0deg) rotateY(0deg)" }}
       >
-        {/* Base Layer: Crisp architectural outline + soft frosted fill */}
+        {/* Base Layer: Razor-sharp sculpted solid editorial white (exact studio look!) */}
         <h2
           aria-label={name}
           className={`${wordClasses} col-start-1 row-start-1 text-center`}
           style={{
             ...fontSizeStyle,
-            color: "rgba(255, 255, 255, 0.14)",
-            WebkitTextStroke: "1.5px rgba(255, 255, 255, 0.42)",
+            backgroundImage: "linear-gradient(180deg, #ffffff 0%, #f1f5f9 68%, #cbd5e1 100%)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
           }}
         >
           {name}
@@ -298,45 +299,45 @@ function CinematicWordmark({ name }: { name: string }) {
           />
         </h2>
 
-        {/* Spotlight Reveal Layer: Solid white → theme accent gradient revealed by mouse lens */}
+        {/* Spotlight Overlay: Vibrant liquid theme gradient revealed smoothly by mouse lens */}
         <span
           ref={revealRef}
           aria-hidden="true"
           className={`${wordClasses} col-start-1 row-start-1 text-center pointer-events-none transition-opacity duration-500 ${
-            flash ? "opacity-100" : hovering ? "opacity-100" : "wordmark-idle-sheen"
+            flash ? "opacity-100" : hovering ? "opacity-100" : "opacity-0"
           }`}
           style={{
             ...fontSizeStyle,
             backgroundImage:
-              "linear-gradient(125deg, #ffffff 10%, var(--accent-a) 55%, var(--accent-b) 100%)",
+              "linear-gradient(115deg, var(--accent-a) 0%, var(--accent-b) 55%, var(--accent-a) 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             color: "transparent",
             WebkitMaskImage: flash
               ? "none"
-              : "radial-gradient(circle 200px at 50% 50%, #000 0%, #000 42%, transparent 100%)",
+              : "radial-gradient(circle 220px at 50% 50%, #000 0%, #000 45%, transparent 100%)",
             maskImage: flash
               ? "none"
-              : "radial-gradient(circle 200px at 50% 50%, #000 0%, #000 42%, transparent 100%)",
+              : "radial-gradient(circle 220px at 50% 50%, #000 0%, #000 45%, transparent 100%)",
           }}
         >
           {name}
           <span
             className="inline-block align-baseline ml-[0.03em] h-[0.13em] w-[0.13em] rounded-full"
-            style={{ background: "var(--accent-a)" }}
+            style={{ background: "var(--accent-b)" }}
           />
         </span>
       </div>
 
       {/* Subtle cursor-tracking gradient hairline accent */}
-      <div className="relative mt-1 sm:mt-2 h-[2px] w-full max-w-3xl overflow-hidden rounded-full bg-white/8" aria-hidden="true">
+      <div className="relative mt-2 h-[2px] w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
         <span
           ref={lineRef}
           className="block h-full w-full origin-center"
           style={{
             background: "linear-gradient(90deg, transparent, var(--accent-a), var(--accent-b), transparent)",
-            transform: "translate3d(0, 0, 0) scaleX(0.16)",
-            opacity: 0.28,
+            transform: "translate3d(0, 0, 0) scaleX(0.18)",
+            opacity: 0.3,
           }}
         />
       </div>
