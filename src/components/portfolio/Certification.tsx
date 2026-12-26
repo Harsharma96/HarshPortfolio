@@ -11,7 +11,7 @@ export function Certification() {
   return (
     <section
       data-gsap="cert-section"
-      className="cv-auto mt-4 sm:mt-5 grid gap-3.5 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch"
+      className="cv-auto pt-4 sm:pt-5 pb-1 grid gap-3.5 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch"
     >
       {/* 1. Certification Credential Card */}
       <div data-gsap="cert-card" className="h-full">

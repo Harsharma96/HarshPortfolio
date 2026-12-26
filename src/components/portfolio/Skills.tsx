@@ -9,7 +9,7 @@ export function Skills() {
   const { skills } = data;
 
   return (
-    <section id="skills" className="cv-auto mt-4 sm:mt-5 scroll-mt-28">
+    <section id="skills" className="cv-auto pt-4 sm:pt-5 pb-1 scroll-mt-28">
       <Reveal>
         <Card className="p-4 sm:p-8 xl:p-12 rounded-2xl sm:rounded-3xl">
           <SectionHeading kicker={skills.kicker}>{skills.heading}</SectionHeading>

@@ -16,7 +16,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="cv-auto mt-6 sm:mt-12 pb-5 sm:pb-10">
+    <footer className="cv-auto pt-6 sm:pt-12 pb-5 sm:pb-10">
       <div
         data-gsap="footer-card"
         className="relative overflow-hidden rounded-[22px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-4 pt-6 pb-4 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"

@@ -383,10 +383,11 @@
   }
 }
 
-/* Skip off-screen layout/paint with realistic intrinsic height for smooth mobile scroll */
+/* Skip off-screen layout/paint while giving hover lifts & GSAP parallax safe headroom so borders never clip */
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
+  overflow-clip-margin: 24px;
 }
 
 @keyframes mobile-grid-drift {

@@ -9,7 +9,7 @@ export function About() {
   const { about } = data;
 
   return (
-    <section id="about" className="cv-auto mt-4 sm:mt-5 scroll-mt-28">
+    <section id="about" className="cv-auto pt-4 sm:pt-5 pb-1 scroll-mt-28">
       <Reveal>
         <Card className="p-4 sm:p-8 xl:p-12 rounded-[24px] sm:rounded-[32px] xl:rounded-[38px]">
           <div className="grid gap-5 lg:gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
