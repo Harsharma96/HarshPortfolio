@@ -12,6 +12,7 @@ const SYNC_EVENT = "harsh_portfolio_sync";
 
 interface PortfolioContextType {
   data: PortfolioData;
+  hydrated: boolean;
   updateHero: (heroData: Partial<PortfolioData["hero"]>) => void;
   updateAbout: (aboutData: Partial<PortfolioData["about"]>) => void;
   updateSkills: (skillsData: Partial<PortfolioData["skills"]>) => void;
@@ -93,6 +94,7 @@ export function mergeWithDefaults(parsed: any): PortfolioData {
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<PortfolioData>(defaultPortfolioData);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -102,6 +104,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       }
     } catch (e) {
       console.warn("Could not load stored portfolio data:", e);
+    } finally {
+      setHydrated(true);
     }
 
     const handleSync = (e: Event) => {
@@ -189,6 +193,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     <PortfolioContext.Provider
       value={{
         data,
+        hydrated,
         updateHero,
         updateAbout,
         updateSkills,

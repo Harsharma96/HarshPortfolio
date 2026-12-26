@@ -33,7 +33,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
-import type { PortfolioData } from "@/data/portfolioDefaults";
+import { defaultPortfolioData, type PortfolioData } from "@/data/portfolioDefaults";
 import { autoCutImage } from "@/utils/autoCutout";
 import { AvatarCard3D } from "@/components/portfolio/AvatarCard3D";
 import { Activity } from "@/components/portfolio/Activity";
@@ -44,7 +44,7 @@ import { mergeWithDefaults } from "@/context/PortfolioContext";
 type TabKey = "hero" | "about" | "skills" | "project" | "activity" | "certification" | "contact";
 
 export default function AdminDashboard() {
-  const { data, updateAll, resetToDefaults, exportJSON, importJSON } = usePortfolio();
+  const { data, hydrated, updateAll, resetToDefaults, exportJSON, importJSON } = usePortfolio();
   const [formData, setFormData] = useState<PortfolioData>(data);
   const [activeTab, setActiveTab] = useState<TabKey>("hero");
   const [hasSaved, setHasSaved] = useState(false);
@@ -99,11 +99,11 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    if (!hasInitializedData && data) {
+    if (hydrated && !hasInitializedData) {
       setFormData(data);
       setHasInitializedData(true);
     }
-  }, [data, hasInitializedData]);
+  }, [hydrated, data, hasInitializedData]);
 
   const fetchLiveActivity = async (leetUser?: string, gitUser?: string, refresh = false) => {
     setIsSyncingActivity(true);
@@ -251,7 +251,7 @@ export default function AdminDashboard() {
   const handleReset = () => {
     if (window.confirm("Are you sure you want to reset all portfolio data to default settings?")) {
       resetToDefaults();
-      setFormData(data);
+      setFormData(defaultPortfolioData);
       toast.info("All sections reset to original default data.");
     }
   };
