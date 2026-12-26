@@ -35,11 +35,13 @@ export function mergeWithDefaults(parsed: any): PortfolioData {
     "/harsh-frame.png",
     "/white-wall-bg.png",
     "/harsh-3d-model.png",
+    "/harsh-3d-model.webp",
   ]);
   const legacyCutouts = new Set([
     "/harsh-avatar-man.png",
     "/harsh-3d-character.png",
     "/harsh-3d-model.png",
+    "/harsh-3d-model.webp",
   ]);
 
   const project = normalizeProjectSection(parsed.project);

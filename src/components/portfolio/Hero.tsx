@@ -18,7 +18,7 @@ const ResumeModal = dynamic(
   { ssr: false }
 );
 
-const DEFAULT_AVATAR_URL = "/harsh-3d-model.webp";
+const DEFAULT_AVATAR_URL = "/harsh-portrait.webp";
 
 export function Hero() {
   const { data } = usePortfolio();
@@ -47,7 +47,7 @@ export function Hero() {
     <section id="home" className="scroll-mt-28 pt-20 sm:pt-24 lg:pt-28 xl:pt-32">
       <div className="grid gap-3 sm:gap-5 lg:gap-6 lg:grid-cols-[380px_minmax(0,1.2fr)_290px] xl:grid-cols-[410px_minmax(0,1.25fr)_310px] 2xl:grid-cols-[460px_minmax(0,1.3fr)_340px] lg:min-h-[calc(100vh-140px)] items-stretch">
         {/* Mobile: Side-by-Side 2-column layout (Avatar + Intro), Desktop: Direct grid children via lg:contents */}
-        <div className="grid grid-cols-[125px_1fr] xs:grid-cols-[145px_1fr] sm:grid-cols-2 gap-2 xs:gap-2.5 sm:gap-4 lg:contents items-stretch">
+        <div className="grid grid-cols-[136px_1fr] xs:grid-cols-[154px_1fr] sm:grid-cols-2 gap-2.5 sm:gap-4 lg:contents items-stretch">
           <div className="h-full">
             <AvatarCard3D
               imgSrc={imgSrc}

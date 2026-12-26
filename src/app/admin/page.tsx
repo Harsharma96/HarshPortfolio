@@ -548,8 +548,8 @@ export default function AdminDashboard() {
                                   ...formData,
                                   hero: {
                                     ...formData.hero,
-                                    avatarUrl: "/harsh-3d-model.webp",
-                                    avatarCutoutUrl: "/harsh-3d-model.webp",
+                                    avatarUrl: "/harsh-portrait.webp",
+                                    avatarCutoutUrl: "/harsh-portrait.webp",
                                   },
                                 });
                                 toast.info("Reset to default 3D developer artwork.");
@@ -575,7 +575,7 @@ export default function AdminDashboard() {
                                     hero: { ...formData.hero, avatarUrl: e.target.value },
                                   })
                                 }
-                                placeholder="/harsh-3d-model.webp or https://..."
+                                placeholder="/harsh-portrait.webp or https://..."
                                 className="flex-1 rounded-xl border border-border bg-secondary/30 px-3 py-1.5 text-xs font-medium outline-none focus:border-foreground"
                               />
                               <button
@@ -609,11 +609,11 @@ export default function AdminDashboard() {
                             </div>
                             <div className="relative aspect-[3/4] w-full rounded-xl border border-border bg-zinc-950 overflow-hidden flex items-center justify-center p-2">
                               <img
-                                src={formData.hero.avatarUrl || "/harsh-3d-model.webp"}
+                                src={formData.hero.avatarUrl || "/harsh-portrait.webp"}
                                 alt="3D Artwork Base"
                                 className="h-full w-full object-contain object-center"
                                 onError={(e) => {
-                                  (e.target as HTMLImageElement).src = "/harsh-3d-model.webp";
+                                  (e.target as HTMLImageElement).src = "/harsh-portrait.webp";
                                 }}
                               />
                             </div>
@@ -641,11 +641,11 @@ export default function AdminDashboard() {
                                 }}
                               />
                               <img
-                                src={formData.hero.avatarCutoutUrl || "/harsh-3d-model.webp"}
+                                src={formData.hero.avatarCutoutUrl || "/harsh-portrait.webp"}
                                 alt="Layer 2 Cutout"
                                 className="relative z-10 h-full w-full object-contain object-center"
                                 onError={(e) => {
-                                  (e.target as HTMLImageElement).src = "/harsh-3d-model.webp";
+                                  (e.target as HTMLImageElement).src = "/harsh-portrait.webp";
                                 }}
                               />
                             </div>
@@ -669,8 +669,8 @@ export default function AdminDashboard() {
                           <div className="relative flex-1 w-full min-h-[380px] flex items-center justify-center rounded-xl bg-black/50 p-2 overflow-hidden border border-border/50">
                             <div className="w-full max-w-[320px] aspect-[1155/1362]">
                               <AvatarCard3D
-                                imgSrc={formData.hero.avatarUrl || "/harsh-3d-model.webp"}
-                                cutoutSrc={formData.hero.avatarCutoutUrl || "/harsh-3d-model.webp"}
+                                imgSrc={formData.hero.avatarUrl || "/harsh-portrait.webp"}
+                                cutoutSrc={formData.hero.avatarCutoutUrl || "/harsh-portrait.webp"}
                                 badgeText={formData.hero.badgeText}
                                 badgeColor={formData.hero.badgeColor}
                                 shouldPulse={formData.hero.badgePulse}

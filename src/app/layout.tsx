@@ -58,9 +58,9 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/harsh-3d-model.webp",
-        width: 880,
-        height: 1038,
+        url: "/harsh-portrait.webp",
+        width: 960,
+        height: 960,
         alt: "Harsh — .NET Developer",
       },
     ],
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     title: "Harsh — .NET Developer Portfolio",
     description:
       "Harsh is a .NET Developer building efficient, scalable web applications with C#, .NET, MySQL and Next.js.",
-    images: ["/harsh-3d-model.webp"],
+    images: ["/harsh-portrait.webp"],
   },
   icons: {
     icon: [
@@ -118,9 +118,9 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          type="image/avif"
-          imageSrcSet="/harsh-3d-model-220.avif 220w, /harsh-3d-model-380.avif 380w, /harsh-3d-model-520.avif 520w, /harsh-3d-model.avif 880w"
-          imageSizes="(max-width: 479px) 103px, (max-width: 639px) 145px, (max-width: 1023px) 380px, 364px"
+          type="image/webp"
+          imageSrcSet="/harsh-portrait-280.webp 280w, /harsh-portrait-480.webp 480w, /harsh-portrait-720.webp 720w, /harsh-portrait.webp 960w"
+          imageSizes="(max-width: 479px) 152px, (max-width: 639px) 180px, (max-width: 1023px) 48vw, 460px"
           fetchPriority="high"
         />
         <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Summary" />
