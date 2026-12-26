@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ArrowUp } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
@@ -81,7 +82,7 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Right: 3 Minimal Columns (Site / Stack / Follow) */}
+          {/* Right: 3 Minimal Columns (Site / Services / Follow) */}
           <div className="grid grid-cols-3 gap-4 sm:gap-8">
             <nav aria-label="Footer site links" data-gsap="footer-col">
               <p className="text-[11px] font-medium text-white/45 mb-3">Site</p>
@@ -133,35 +134,8 @@ export function Footer() {
         {/* Hairline Divider */}
         <div className="mt-8 sm:mt-12 border-t border-white/12" aria-hidden="true" />
 
-        {/* Monumental Animated Name Wordmark */}
-        <div className="relative overflow-hidden py-4 sm:py-6 lg:py-8 select-none">
-          <p
-            aria-label={brandName}
-            className="flex items-baseline justify-between font-[family-name:var(--font-sans)] font-bold leading-[0.82] tracking-[-0.055em] text-white"
-            style={{
-              fontSize: "clamp(4.4rem, 23.5vw, 19rem)",
-            }}
-          >
-            <span className="flex items-baseline w-full justify-between">
-              {letters.map((ch, idx) => (
-                <span key={`${ch}-${idx}`} className="inline-block overflow-hidden py-[0.06em]">
-                  <span
-                    data-gsap="footer-letter"
-                    className="footer-letter inline-block cursor-default transition-[transform,color] duration-300 ease-out hover:-translate-y-[0.06em]"
-                  >
-                    {ch}
-                  </span>
-                </span>
-              ))}
-              <span
-                data-gsap="footer-letter"
-                aria-hidden="true"
-                className="inline-block h-[0.14em] w-[0.14em] shrink-0 rounded-full mb-[0.06em] transition-transform duration-300 hover:scale-125"
-                style={{ background: "var(--accent-a)" }}
-              />
-            </span>
-          </p>
-        </div>
+        {/* Monumental Interactive Wordmark — Tight editorial grotesk, mouse wave, ZERO clipping */}
+        <InteractiveWordmark name={brandName} letters={letters} />
 
         {/* Bottom Hairline Bar */}
         <div className="border-t border-white/12 pt-4 sm:pt-5 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
@@ -184,5 +158,198 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/* ───────── Monumental Interactive Mouse-Wave Wordmark (zero shadow, zero blur, zero clip) ───────── */
+
+function InteractiveWordmark({ name, letters }: { name: string; letters: string[] }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const charRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const dotRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const centersRef = useRef<number[]>([]);
+  const reducedRef = useRef(false);
+
+  const measureCenters = useCallback(() => {
+    centersRef.current = charRefs.current.map((el) => {
+      if (!el) return 0;
+      const r = el.getBoundingClientRect();
+      return r.left + r.width / 2;
+    });
+  }, []);
+
+  useEffect(() => {
+    reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.addEventListener("resize", measureCenters, { passive: true });
+    return () => {
+      window.removeEventListener("resize", measureCenters);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, [measureCenters]);
+
+  const resetLetters = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    charRefs.current.forEach((el) => {
+      if (!el) return;
+      el.style.transition =
+        "transform 560ms cubic-bezier(0.22, 1, 0.36, 1), color 380ms ease";
+      el.style.transform = "translate3d(0, 0, 0) scale(1) rotateZ(0deg)";
+      el.style.color = "";
+    });
+    if (dotRef.current) {
+      dotRef.current.style.transition = "transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)";
+      dotRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
+    }
+    if (barRef.current) {
+      barRef.current.style.opacity = "0";
+      barRef.current.style.transform = "translate3d(0, 0, 0) scaleX(0.15)";
+    }
+  }, []);
+
+  const handlePointerEnter = () => {
+    if (reducedRef.current) return;
+    measureCenters();
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (reducedRef.current || e.pointerType !== "mouse") return;
+    if (!centersRef.current.length) measureCenters();
+
+    const mx = e.clientX;
+    const wrapRect = wrapRef.current?.getBoundingClientRect();
+    const spanWidth = wrapRect?.width || 800;
+    const sigma = Math.max(95, spanWidth * 0.16);
+
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+
+      charRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const cx = centersRef.current[idx] ?? mx;
+        const dx = mx - cx;
+        const influence = Math.exp(-(dx * dx) / (2 * sigma * sigma));
+        const lift = -influence * 0.13; // em
+        const sc = 1 + influence * 0.1;
+        const tilt = Math.max(-5, Math.min(5, (-dx / sigma) * 4.5 * influence));
+
+        el.style.transition =
+          "transform 110ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease";
+        el.style.transform = `translate3d(0, ${lift.toFixed(4)}em, 0) scale(${sc.toFixed(3)}) rotateZ(${tilt.toFixed(2)}deg)`;
+
+        if (influence > 0.52) {
+          el.style.color = "var(--accent-a)";
+        } else if (influence > 0.22) {
+          el.style.color = "var(--accent-b)";
+        } else {
+          el.style.color = "";
+        }
+      });
+
+      if (dotRef.current) {
+        const dr = dotRef.current.getBoundingClientRect();
+        const ddx = mx - (dr.left + dr.width / 2);
+        const dinf = Math.exp(-(ddx * ddx) / (2 * sigma * sigma));
+        dotRef.current.style.transition = "transform 120ms ease-out";
+        dotRef.current.style.transform = `translate3d(0, ${(-dinf * 0.18).toFixed(4)}em, 0) scale(${(1 + dinf * 0.42).toFixed(3)})`;
+      }
+
+      if (barRef.current && wrapRect) {
+        const rel = Math.max(0, Math.min(1, (mx - wrapRect.left) / wrapRect.width));
+        barRef.current.style.opacity = "1";
+        barRef.current.style.transform = `translate3d(${((rel - 0.5) * 65).toFixed(2)}%, 0, 0) scaleX(0.32)`;
+      }
+    });
+  };
+
+  const triggerWave = () => {
+    if (reducedRef.current) return;
+    charRefs.current.forEach((el, idx) => {
+      if (!el) return;
+      setTimeout(() => {
+        el.style.transition =
+          "transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), color 200ms ease";
+        el.style.transform = "translate3d(0, -0.14em, 0) scale(1.1)";
+        el.style.color = idx % 2 === 0 ? "var(--accent-a)" : "var(--accent-b)";
+        setTimeout(() => {
+          el.style.transition =
+            "transform 480ms cubic-bezier(0.22, 1, 0.36, 1), color 350ms ease";
+          el.style.transform = "translate3d(0, 0, 0) scale(1) rotateZ(0deg)";
+          el.style.color = "";
+        }, 200);
+      }, idx * 55);
+    });
+  };
+
+  // Adaptive sizing so both short ("Harsh") and longer names stay monumental without clipping
+  const len = Math.max(3, name.length);
+  const maxVw = Math.min(20.5, 108 / len);
+
+  return (
+    <div
+      ref={wrapRef}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetLetters}
+      onClick={triggerWave}
+      role="presentation"
+      className="relative select-none pt-8 pb-4 sm:pt-12 sm:pb-6 lg:pt-14 lg:pb-8 cursor-pointer"
+    >
+      {/* Clean mask with generous headroom so animated lifts & curves NEVER clip */}
+      <div className="overflow-hidden pt-[0.22em] pb-[0.14em] px-[0.04em]">
+        <p
+          aria-label={name}
+          className="flex items-baseline justify-center sm:justify-start font-[family-name:var(--font-sans)] font-extrabold leading-[1.06] tracking-[-0.045em] text-white"
+          style={{
+            fontSize: `clamp(3.6rem, ${maxVw.toFixed(1)}vw, 15.5rem)`,
+          }}
+        >
+          {letters.map((ch, idx) => (
+            <span
+              key={`${ch}-${idx}`}
+              data-gsap="footer-letter"
+              className="inline-block will-change-transform"
+            >
+              <span
+                ref={(el) => {
+                  charRefs.current[idx] = el;
+                }}
+                className="inline-block origin-bottom will-change-transform"
+              >
+                {ch === " " ? "\u00A0" : ch}
+              </span>
+            </span>
+          ))}
+          <span
+            data-gsap="footer-letter"
+            aria-hidden="true"
+            className="inline-block will-change-transform"
+          >
+            <span
+              ref={dotRef}
+              className="inline-block h-[0.16em] w-[0.16em] ml-[0.045em] rounded-full align-baseline will-change-transform"
+              style={{ background: "var(--accent-a)" }}
+            />
+          </span>
+        </p>
+      </div>
+
+      {/* Subtle cursor-tracking gradient hairline accent under wordmark */}
+      <div className="relative mt-2 h-[2px] w-full overflow-hidden rounded-full bg-white/8" aria-hidden="true">
+        <span
+          ref={barRef}
+          className="block h-full w-full origin-center opacity-0 transition-[transform,opacity] duration-200 ease-out"
+          style={{
+            background: "linear-gradient(90deg, transparent, var(--accent-a), var(--accent-b), transparent)",
+            transform: "translate3d(0, 0, 0) scaleX(0.15)",
+          }}
+        />
+      </div>
+    </div>
   );
 }

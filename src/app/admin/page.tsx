@@ -307,7 +307,7 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-background text-foreground pb-20 selection:bg-foreground selection:text-background">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur-md px-4 py-3 sm:px-8">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/85 px-4 py-3 sm:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
@@ -380,7 +380,7 @@ export default function AdminDashboard() {
               whileTap={{ scale: 0.96 }}
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary-foreground transition-opacity hover:opacity-90"
             >
               {hasSaved ? <Check className="h-4 w-4 text-emerald-400" /> : <Save className="h-4 w-4" />}
               <span>{hasSaved ? "Saved" : "Save All"}</span>
@@ -392,7 +392,7 @@ export default function AdminDashboard() {
       {/* Main Container */}
       <main className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Navigation Tabs */}
-        <div className="flex overflow-x-auto no-scrollbar gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-sm">
+        <div className="flex overflow-x-auto no-scrollbar gap-2 rounded-2xl border border-border bg-card p-1.5">
           {tabs.map((t) => {
             const Icon = t.icon;
             const isCurrent = activeTab === t.id;
@@ -403,7 +403,7 @@ export default function AdminDashboard() {
                 onClick={() => setActiveTab(t.id)}
                 className={`relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
                   isCurrent
-                    ? "bg-primary text-primary-foreground shadow-sm"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
@@ -425,7 +425,7 @@ export default function AdminDashboard() {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
                   <h2 className="font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-tight">
                     Hero Configuration
                   </h2>
@@ -453,7 +453,7 @@ export default function AdminDashboard() {
 
                     {/* Auto-Cut Progress HUD */}
                     {isCutting && (
-                      <div className="mb-6 rounded-2xl border border-sky-500/40 bg-sky-950/30 p-4 shadow-lg backdrop-blur-sm">
+                      <div className="mb-6 rounded-2xl border border-sky-500/40 bg-sky-950/30 p-4">
                         <div className="flex items-center justify-between text-xs font-semibold text-sky-400 mb-2">
                           <span className="flex items-center gap-2">
                             <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
@@ -475,12 +475,12 @@ export default function AdminDashboard() {
                       {/* Left Column: Image Controls & Layer Cards (7 cols) */}
                       <div className="xl:col-span-7 space-y-4">
                         {/* Upload Controls */}
-                        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+                        <div className="rounded-2xl border border-border bg-card p-5">
                           <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
                             Upload Any Photo (Auto-Cut & 3D Setup)
                           </label>
                           <div className="flex flex-wrap gap-2.5 items-center">
-                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm hover:opacity-90 transition-opacity">
+                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90 transition-opacity">
                               <Upload className="h-3.5 w-3.5" />
                               <span>Choose Photo</span>
                               <input
@@ -598,7 +598,7 @@ export default function AdminDashboard() {
                         {/* Layer 1 & Layer 2 Separation Cards */}
                         <div className="grid grid-cols-2 gap-4">
                           {/* Layer 1: Background Base */}
-                          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                          <div className="rounded-2xl border border-border bg-card p-4">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                                 3D Artwork Base
@@ -620,7 +620,7 @@ export default function AdminDashboard() {
                           </div>
 
                           {/* Layer 2: Cutout Subject */}
-                          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                          <div className="rounded-2xl border border-border bg-card p-4">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
                                 3D Foreground Cutout
@@ -655,7 +655,7 @@ export default function AdminDashboard() {
 
                       {/* Right Column: Live 3D Parallax Interactive Preview (5 cols) */}
                       <div className="xl:col-span-5 flex flex-col">
-                        <div className="w-full rounded-2xl border border-border bg-card p-4 shadow-xs flex flex-col h-full">
+                        <div className="w-full rounded-2xl border border-border bg-card p-4 flex flex-col h-full">
                           <div className="flex items-center justify-between mb-3">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
                               <Eye className="h-3.5 w-3.5 text-sky-400" />
@@ -725,7 +725,7 @@ export default function AdminDashboard() {
                                   title={c.label}
                                   className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
                                     (formData.hero.badgeColor || "emerald") === c.id
-                                      ? "border-foreground scale-110 ring-2 ring-primary/40 shadow-xs"
+                                      ? "border-foreground scale-110 ring-2 ring-primary/40"
                                       : "border-transparent opacity-70 hover:opacity-100"
                                   }`}
                                 >
@@ -913,7 +913,7 @@ export default function AdminDashboard() {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
                   <h2 className="font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-tight">
                     About Section Configuration
                   </h2>
@@ -1072,7 +1072,7 @@ export default function AdminDashboard() {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <h2 className="font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-tight">
@@ -1228,7 +1228,7 @@ export default function AdminDashboard() {
                 className="space-y-6"
               >
                 {/* Main Settings Card */}
-                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
                     <div>
                       <h2 className="font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-tight flex items-center gap-2.5">
@@ -1250,7 +1250,7 @@ export default function AdminDashboard() {
                         )
                       }
                       disabled={isSyncingActivity}
-                      className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/80 px-4 py-2 text-xs font-bold uppercase tracking-wider text-foreground hover:bg-secondary transition-all cursor-pointer shadow-xs"
+                      className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/80 px-4 py-2 text-xs font-bold uppercase tracking-wider text-foreground hover:bg-secondary transition-all cursor-pointer"
                     >
                       <RefreshCw
                         className={`h-3.5 w-3.5 ${isSyncingActivity ? "animate-spin text-emerald-500" : ""}`}
@@ -1439,8 +1439,8 @@ export default function AdminDashboard() {
                                 <div key={cIdx} className="flex flex-col gap-[3px]">
                                   {col.map((d, rIdx) => {
                                     let bg = "bg-zinc-200 dark:bg-zinc-800/80";
-                                    if (d.count >= 5) bg = "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]";
-                                    else if (d.count >= 2) bg = "bg-emerald-500 shadow-[0_0_4px_rgba(16,185,129,0.5)]";
+                                    if (d.count >= 5) bg = "bg-emerald-400";
+                                    else if (d.count >= 2) bg = "bg-emerald-500";
                                     else if (d.count >= 1) bg = "bg-emerald-600/90 dark:bg-emerald-600";
                                     return (
                                       <div
@@ -1570,8 +1570,8 @@ export default function AdminDashboard() {
                                     let bg = "bg-zinc-200 dark:bg-zinc-800/80";
                                     if (d.level === 1) bg = "bg-emerald-900/70 dark:bg-emerald-950 text-emerald-400 border border-emerald-700/40";
                                     else if (d.level === 2) bg = "bg-emerald-700 dark:bg-emerald-800";
-                                    else if (d.level === 3) bg = "bg-emerald-500 dark:bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]";
-                                    else if (d.level >= 4) bg = "bg-emerald-400 dark:bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.5)]";
+                                    else if (d.level === 3) bg = "bg-emerald-500 dark:bg-emerald-500";
+                                    else if (d.level >= 4) bg = "bg-emerald-400 dark:bg-emerald-400";
                                     return (
                                       <div
                                         key={rIdx}
@@ -1634,7 +1634,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Live Portfolio Preview Box */}
-                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
                   <div className="flex items-center justify-between border-b border-border/80 pb-4">
                     <div>
                       <h3 className="font-[family-name:var(--font-display)] text-lg font-bold uppercase tracking-tight">
@@ -1665,7 +1665,7 @@ export default function AdminDashboard() {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
                   <h2 className="font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-tight">
                     Certification & Developer Mindset
                   </h2>
@@ -1811,7 +1811,7 @@ export default function AdminDashboard() {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
                   <h2 className="font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-tight">
                     Contact & Social Accounts
                   </h2>
@@ -1985,7 +1985,7 @@ export default function AdminDashboard() {
           </AnimatePresence>
 
           {/* Bottom Save Bar */}
-          <div className="mt-8 flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <div className="mt-8 flex items-center justify-between rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Sparkles className="h-4 w-4 text-emerald-500" />
               <span>Changes take effect immediately on your live portfolio.</span>
@@ -1994,7 +1994,7 @@ export default function AdminDashboard() {
               whileTap={{ scale: 0.96 }}
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-primary-foreground transition-opacity hover:opacity-90"
             >
               {hasSaved ? <Check className="h-4 w-4 text-emerald-400" /> : <Save className="h-4 w-4" />}
               <span>{hasSaved ? "Saved Successfully!" : "Save All Changes"}</span>

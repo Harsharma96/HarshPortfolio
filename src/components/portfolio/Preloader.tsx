@@ -91,8 +91,8 @@ export function Preloader() {
         >
           {/* Subtle Ambient Background Glow */}
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-            <div className="absolute left-1/2 top-1/2 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/10 blur-[120px] dark:bg-emerald-500/15" />
-            <div className="absolute left-1/3 top-1/3 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-500/10 blur-[100px] dark:bg-sky-500/15" />
+            <div className="absolute left-1/2 top-1/2 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15" />
+            <div className="absolute left-1/3 top-1/3 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-500/10 dark:bg-sky-500/15" />
           </div>
 
           {/* Top Info Bar */}
@@ -118,7 +118,7 @@ export function Preloader() {
                 key="counter-phase"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 1.05, filter: "blur(8px)" }}
+                exit={{ opacity: 0, scale: 1.05 }}
                 transition={{ duration: 0.35 }}
                 className="flex flex-col items-center"
               >
@@ -167,7 +167,7 @@ export function Preloader() {
                   transition={{ duration: 1.2, ease: "easeOut" }}
                   className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center"
                 >
-                  <div className="h-[400px] w-[400px] sm:h-[600px] sm:w-[600px] rounded-full bg-gradient-to-r from-emerald-500/25 via-sky-500/20 to-primary/25 blur-[120px] sm:blur-[160px]" />
+                  <div className="h-[400px] w-[400px] sm:h-[600px] sm:w-[600px] rounded-full bg-gradient-to-r from-emerald-500/25 via-sky-500/20 to-primary/25" />
                 </motion.div>
 
                 {/* Minimalist Tech Kicker */}
@@ -190,14 +190,14 @@ export function Preloader() {
                         return (
                           <div key={charIdx} className="overflow-hidden py-1">
                             <motion.span
-                              initial={{ y: "115%", opacity: 0, rotateZ: -6, filter: "blur(6px)" }}
-                              animate={{ y: "0%", opacity: 1, rotateZ: 0, filter: "blur(0px)" }}
+                              initial={{ y: "115%", opacity: 0, rotateZ: -6 }}
+                              animate={{ y: "0%", opacity: 1, rotateZ: 0 }}
                               transition={{
                                 duration: 0.48,
                                 delay: 0.06 + overallIndex * 0.038,
                                 ease: [0.22, 1, 0.36, 1],
                               }}
-                              className="inline-block font-[family-name:var(--font-display)] text-5xl xs:text-6xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[6.6rem] 2xl:text-[7.6rem] font-black uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-foreground via-foreground/95 to-foreground/75 leading-none drop-shadow-[0_12px_36px_rgba(0,0,0,0.35)]"
+                              className="inline-block font-[family-name:var(--font-display)] text-5xl xs:text-6xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[6.6rem] 2xl:text-[7.6rem] font-black uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-foreground via-foreground/95 to-foreground/75 leading-none"
                             >
                               {char}
                             </motion.span>
@@ -213,7 +213,7 @@ export function Preloader() {
                   initial={{ opacity: 0, y: 12, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.58, duration: 0.4 }}
-                  className="mt-3 sm:mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-mono font-medium tracking-wider text-emerald-400 backdrop-blur-sm shadow-xs"
+                  className="mt-3 sm:mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-mono font-medium tracking-wider text-emerald-400"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>FULL STACK .NET ARCHITECT & DEVELOPER</span>

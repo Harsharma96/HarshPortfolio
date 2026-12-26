@@ -61,7 +61,7 @@ export function ProjectsEditor({
   return (
     <div className="space-y-6">
       {/* Section meta */}
-      <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-tight">
@@ -75,7 +75,7 @@ export function ProjectsEditor({
           <button
             type="button"
             onClick={addProject}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-md hover:shadow-lg"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold uppercase tracking-wider text-primary-foreground"
           >
             <Plus className="h-3.5 w-3.5" /> Add Project
           </button>
@@ -112,7 +112,7 @@ export function ProjectsEditor({
       {value.items.map((item, index) => {
         const isOpen = openId === item.id;
         return (
-          <div key={item.id} className="rounded-3xl border border-border bg-card shadow-sm">
+          <div key={item.id} className="rounded-3xl border border-border bg-card">
             <div className="flex items-center gap-3 p-4 sm:px-6">
               <button
                 type="button"

@@ -398,10 +398,6 @@
   }
 }
 
-.footer-letter:hover {
-  color: var(--accent-a);
-}
-
 .animate-grid-drift {
   animation: mobile-grid-drift 18s ease-in-out infinite;
 }
