@@ -398,32 +398,6 @@
   }
 }
 
-@keyframes spider-swing {
-  0%, 100% {
-    transform: rotate(-4.5deg);
-  }
-  50% {
-    transform: rotate(4.5deg);
-  }
-}
-
-@keyframes spider-bob {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, 10px, 0);
-  }
-}
-
-.spider-swing {
-  animation: spider-swing 5.2s ease-in-out infinite;
-}
-
-.spider-bob {
-  animation: spider-bob 4.2s ease-in-out infinite;
-}
-
 .footer-letter:hover {
   color: var(--accent-a);
 }
@@ -433,10 +407,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spider-swing,
-  .spider-bob {
-    animation: none !important;
-  }
   .hero-word-anim {
     animation: none !important;
   }
