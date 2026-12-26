@@ -286,16 +286,6 @@ export function GsapMotion() {
           scrollTrigger: st("footer", "top 90%"),
           ...clear,
         });
-        gsap.from("[data-gsap='footer-col']", {
-          y: 20,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          delay: 0.1,
-          ease: "power3.out",
-          scrollTrigger: st("footer", "top 90%"),
-          ...clear,
-        });
         gsap.from("[data-gsap='footer-wordmark']", {
           y: 36,
           scale: 0.94,

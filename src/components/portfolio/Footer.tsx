@@ -8,25 +8,6 @@ export function Footer() {
   const { data } = usePortfolio();
   const { hero, contact } = data;
 
-  const siteLinks = [
-    { label: "About", href: "#about" },
-    { label: "Work", href: "#work" },
-    { label: "Activity", href: "#activity" },
-    { label: "Contact", href: "#contact" },
-  ];
-
-  const services = [
-    ".NET Development",
-    "Full-Stack Web",
-    "Database Design",
-  ];
-
-  const socials = [
-    contact.socials?.github ? { label: "GitHub", href: contact.socials.github } : null,
-    contact.socials?.linkedin ? { label: "LinkedIn", href: contact.socials.linkedin } : null,
-    contact.socials?.twitter ? { label: "Twitter", href: contact.socials.twitter } : null,
-  ].filter(Boolean) as Array<{ label: string; href: string }>;
-
   const brandName = (hero.name || "Harsh").trim();
   const wordmarkText = "HARSHARMA";
 
@@ -38,10 +19,10 @@ export function Footer() {
     <footer className="cv-auto mt-8 sm:mt-12 pb-6 sm:pb-10">
       <div
         data-gsap="footer-card"
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-5 pt-7 pb-5 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12 flex flex-col lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-5 pt-7 pb-5 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"
       >
-        {/* 1. Email + Availability (Top on Mobile, Top-Left on Desktop) */}
-        <div className="relative z-10 min-w-0 order-1 lg:col-start-1 lg:row-start-1">
+        {/* Top Row: Clean Email + Availability */}
+        <div className="relative z-10 min-w-0">
           <p className="font-[family-name:var(--font-sans)] text-xs font-medium text-white/55">
             Say hello
           </p>
@@ -51,7 +32,7 @@ export function Footer() {
             data-gsap="footer-email"
             className="group mt-2.5 inline-flex max-w-full flex-wrap items-center gap-2.5 sm:gap-3.5"
           >
-            <span className="break-all font-[family-name:var(--font-sans)] text-xl xs:text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.5rem] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-white/85">
+            <span className="break-all font-[family-name:var(--font-sans)] text-xl xs:text-2xl sm:text-3xl lg:text-[2.35rem] xl:text-[2.75rem] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-white/85">
               {contact.email}
             </span>
             <span
@@ -74,67 +55,17 @@ export function Footer() {
           </div>
         </div>
 
-        {/* 2. Clean 3 Columns — BELOW name on Mobile, ABOVE name (Top-Right) on Desktop */}
-        <div className="relative z-10 grid grid-cols-3 gap-4 sm:gap-8 order-4 mt-5 pt-5 border-t border-white/12 lg:order-none lg:col-start-2 lg:row-start-1 lg:mt-0 lg:pt-0 lg:border-t-0">
-          <nav aria-label="Footer site links" data-gsap="footer-col">
-            <p className="text-[11px] font-medium text-white/45 mb-2.5">Site</p>
-            <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
-              {siteLinks.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    className="inline-block transition-[transform,color] duration-200 hover:translate-x-1 hover:text-white"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div data-gsap="footer-col">
-            <p className="text-[11px] font-medium text-white/45 mb-2.5">Services</p>
-            <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
-              {services.map((srv) => (
-                <li key={srv} className="text-white/80">
-                  {srv}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div data-gsap="footer-col">
-            <p className="text-[11px] font-medium text-white/45 mb-2.5">Follow</p>
-            <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-block transition-[transform,color] duration-200 hover:translate-x-1 hover:text-white"
-                  >
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
         {/* Hairline Divider */}
         <div
-          className="relative z-10 order-2 mt-6 border-t border-white/12 lg:col-span-2 lg:row-start-2 lg:mt-8"
+          className="relative z-10 mt-6 sm:mt-8 border-t border-white/12"
           aria-hidden="true"
         />
 
         {/* Monumental Full-Width Clean Wordmark + Cinematic Mouse Spotlight */}
-        <div className="order-3 lg:col-span-2 lg:row-start-3">
-          <CinematicWordmark name={wordmarkText} />
-        </div>
+        <CinematicWordmark name={wordmarkText} />
 
         {/* Bottom Hairline Bar */}
-        <div className="relative z-10 order-5 mt-5 border-t border-white/12 pt-3.5 sm:pt-4 lg:col-span-2 lg:row-start-4 lg:mt-0 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
+        <div className="relative z-10 border-t border-white/12 pt-3.5 sm:pt-4 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
           <p>
             © {new Date().getFullYear()} {brandName}. {hero.role || ".NET Developer"} Portfolio.
           </p>
