@@ -1,7 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
-import { SpiderWebBackground } from "./SpiderWebBackground";
+
+const InteractiveJaalBackground = dynamic(
+  () => import("./InteractiveJaalBackground").then((m) => m.InteractiveJaalBackground),
+  { ssr: false }
+);
 
 export function AmbientBackground() {
   const orb1Ref = useRef<HTMLDivElement | null>(null);
@@ -54,7 +59,10 @@ export function AmbientBackground() {
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
       aria-hidden="true"
     >
-      <SpiderWebBackground />
+      {/* Original Interactive Mouse-Pulling Jaal (desktop smooth, zero lag on mobile) */}
+      <div className="hidden md:block absolute inset-0">
+        <InteractiveJaalBackground />
+      </div>
 
       <div
         ref={orb1Ref}
