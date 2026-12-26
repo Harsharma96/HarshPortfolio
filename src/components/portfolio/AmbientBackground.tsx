@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const InteractiveJaalBackground = dynamic(
   () => import("./InteractiveJaalBackground").then((m) => m.InteractiveJaalBackground),
@@ -12,15 +12,36 @@ export function AmbientBackground() {
   const orb1Ref = useRef<HTMLDivElement | null>(null);
   const orb2Ref = useRef<HTMLDivElement | null>(null);
   const orb3Ref = useRef<HTMLDivElement | null>(null);
+  const [mountJaal, setMountJaal] = useState(false);
 
   useEffect(() => {
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
-      window.innerWidth < 768
-    ) {
+    const canRunDesktopFx =
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !window.matchMedia("(hover: none) and (pointer: coarse)").matches &&
+      window.innerWidth >= 768;
+
+    if (!canRunDesktopFx) {
       return;
     }
+
+    // Defer InteractiveJaalBackground JS download & canvas init out of initial TBT window.
+    // Never even downloads the chunk on mobile devices!
+    let activated = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const activateJaal = () => {
+      if (activated) return;
+      activated = true;
+      window.removeEventListener("mousemove", activateJaal);
+      window.removeEventListener("scroll", activateJaal);
+      window.removeEventListener("pointerdown", activateJaal);
+      if (timerId !== null) clearTimeout(timerId);
+      setMountJaal(true);
+    };
+
+    window.addEventListener("mousemove", activateJaal, { passive: true, once: true });
+    window.addEventListener("scroll", activateJaal, { passive: true, once: true });
+    window.addEventListener("pointerdown", activateJaal, { passive: true, once: true });
+    timerId = setTimeout(activateJaal, 2200);
 
     let rafId: number | null = null;
     let maxScroll = 0;
@@ -47,9 +68,13 @@ export function AmbientBackground() {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
+      window.removeEventListener("mousemove", activateJaal);
+      window.removeEventListener("scroll", activateJaal);
+      window.removeEventListener("pointerdown", activateJaal);
       window.removeEventListener("load", recalc);
       window.removeEventListener("resize", recalc);
       window.removeEventListener("scroll", onScroll);
+      if (timerId !== null) clearTimeout(timerId);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -59,10 +84,8 @@ export function AmbientBackground() {
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Original Interactive Mouse-Pulling Jaal (desktop smooth, zero lag on mobile) */}
-      <div className="hidden md:block absolute inset-0">
-        <InteractiveJaalBackground />
-      </div>
+      {/* Only mounts (and downloads chunk) on desktop after TBT window */}
+      {mountJaal && <InteractiveJaalBackground />}
 
       <div
         ref={orb1Ref}

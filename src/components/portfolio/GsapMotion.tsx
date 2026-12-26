@@ -33,50 +33,7 @@ export function GsapMotion() {
           once: true,
         });
 
-        /* ── 1. NAVBAR ───────────────────────────────────────── */
-        gsap.from("[data-gsap='nav-bar']", {
-          y: -16,
-          duration: 0.55,
-          ease: "power3.out",
-          ...clear,
-        });
-
-        /* ── 2. HERO (Left Portrait ↔ Right Stack, LCP-safe opacity: 1) ── */
-        gsap.from("[data-gsap='hero-portrait']", {
-          x: -sideSoft,
-          scale: 0.96,
-          duration: 0.72,
-          ease: "power3.out",
-          ...clear,
-        });
-        gsap.from("[data-gsap='hero-card']", {
-          y: 22,
-          scale: 0.98,
-          duration: 0.68,
-          delay: 0.05,
-          ease: "power3.out",
-          ...clear,
-        });
-        gsap.from("[data-gsap='hero-stack']", {
-          x: sideSoft,
-          scale: 0.96,
-          duration: 0.72,
-          delay: 0.08,
-          ease: "power3.out",
-          ...clear,
-        });
-        gsap.from("[data-gsap='hero-pill']", {
-          x: (i: number) => (i % 2 === 0 ? -18 : 18),
-          y: 8,
-          scale: 0.94,
-          duration: 0.45,
-          stagger: 0.045,
-          delay: 0.16,
-          ease: "power2.out",
-          ...clear,
-        });
-
-        // Subtle desktop magnetic pull on primary CTA buttons
+        /* ── 1. NAVBAR & HERO (Skip abrupt re-jump when lazily mounted) ── */
         const cleanups: Array<() => void> = [];
         if (isDesktop) {
           document.querySelectorAll<HTMLElement>("[data-gsap='magnetic']").forEach((btn) => {

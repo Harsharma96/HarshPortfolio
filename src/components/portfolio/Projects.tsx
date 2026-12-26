@@ -209,11 +209,15 @@ function ExhibitTrack({ items }: { items: ProjectItem[] }) {
       }
     };
 
-    current = target = getScrollProgress();
-    applyProgress(current);
+    // Initial position measured off the mount tick to prevent forced reflow/TBT
+    const initRaf = requestAnimationFrame(() => {
+      current = target = getScrollProgress();
+      applyProgress(current);
+    });
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      cancelAnimationFrame(initRaf);
       window.removeEventListener("scroll", onScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
@@ -356,7 +360,8 @@ function MobileStack({ items }: { items: ProjectItem[] }) {
       if (rafId === null) rafId = requestAnimationFrame(update);
     };
 
-    update();
+    // Avoid forced reflow on initial mount tick
+    rafId = requestAnimationFrame(update);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
