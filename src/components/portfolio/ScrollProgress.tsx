@@ -15,7 +15,7 @@ export function ScrollProgress() {
 
   useEffect(() => {
     let rafId: number | null = null;
-    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let maxScroll = 0;
     let lastVisible = false;
     let lastPercent = -1;
 
@@ -25,6 +25,7 @@ export function ScrollProgress() {
 
     const update = () => {
       rafId = null;
+      if (maxScroll === 0) recalc();
       const scrollY = window.scrollY;
       const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
 
@@ -63,13 +64,12 @@ export function ScrollProgress() {
       }
     };
 
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(recalc) : null;
-    ro?.observe(document.documentElement);
+    window.addEventListener("load", recalc, { once: true });
     window.addEventListener("resize", recalc, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
-      ro?.disconnect();
+      window.removeEventListener("load", recalc);
       window.removeEventListener("resize", recalc);
       window.removeEventListener("scroll", onScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);

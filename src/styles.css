@@ -215,9 +215,10 @@
   }
 }
 
-/* Keep layout/style containment without scrollbar jumping on mobile */
+/* Skip off-screen layout/paint with realistic intrinsic height for smooth mobile scroll */
 .cv-auto {
-  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 @media (prefers-reduced-motion: reduce) {

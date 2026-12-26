@@ -24,7 +24,7 @@ export function AmbientBackground() {
     }
 
     let rafId: number | null = null;
-    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let maxScroll = 0;
 
     const recalc = () => {
       maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -32,6 +32,7 @@ export function AmbientBackground() {
 
     const update = () => {
       rafId = null;
+      if (maxScroll === 0) recalc();
       const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       if (orb1Ref.current) orb1Ref.current.style.transform = `translate3d(0, ${(p * 220).toFixed(1)}px, 0)`;
       if (orb2Ref.current) orb2Ref.current.style.transform = `translate3d(0, ${(-p * 200).toFixed(1)}px, 0)`;
@@ -42,13 +43,12 @@ export function AmbientBackground() {
       if (rafId === null) rafId = requestAnimationFrame(update);
     };
 
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(recalc) : null;
-    ro?.observe(document.documentElement);
+    window.addEventListener("load", recalc, { once: true });
     window.addEventListener("resize", recalc, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
-      ro?.disconnect();
+      window.removeEventListener("load", recalc);
       window.removeEventListener("resize", recalc);
       window.removeEventListener("scroll", onScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
