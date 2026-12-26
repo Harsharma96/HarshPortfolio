@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, Phone, MapPin, Github, Linkedin, Instagram, Twitter, ArrowUpRight } from "lucide-react";
+import { Mail, MapPin, Github, Linkedin, Instagram, Twitter, ArrowUpRight } from "lucide-react";
 import { Card, Reveal, SectionHeading } from "./Reveal";
 import { usePortfolio } from "@/context/PortfolioContext";
 
@@ -10,7 +10,6 @@ export function Contact() {
 
   const details = [
     { icon: Mail, label: "Email", value: contact.email, href: `mailto:${contact.email}` },
-    { icon: Phone, label: "Phone", value: contact.phone, href: `tel:${contact.phone.replace(/\s+/g, "")}` },
     { icon: MapPin, label: "Location", value: contact.location },
   ];
 
@@ -108,8 +107,7 @@ export function Contact() {
           </Card>
         </div>
 
-        <div>
-          <div className="flex flex-col justify-center gap-2.5 sm:gap-3.5">
+        <div className="flex flex-col justify-center gap-2.5 sm:gap-3.5 h-full">
             {details.map((d, i) => {
               const inner = (
                 <Card hover className="group flex items-center gap-3 sm:gap-3.5 p-3 sm:p-4.5 rounded-xl sm:rounded-2xl">
@@ -136,7 +134,6 @@ export function Contact() {
               );
             })}
           </div>
-        </div>
       </div>
     </section>
   );

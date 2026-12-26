@@ -275,7 +275,7 @@ export const defaultPortfolioData: PortfolioData = {
     heading: "Let's build something.",
     message: "Have an idea, project or opportunity? Let's connect.",
     email: "hs9675873737@gmail.com",
-    phone: "+91 9675873737",
+    phone: "",
     location: "Rampur, Uttar Pradesh, India",
     socials: {
       github: "https://github.com/Harsharma96",

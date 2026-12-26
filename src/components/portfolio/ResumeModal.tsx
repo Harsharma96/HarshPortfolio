@@ -142,8 +142,6 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                 <p className="text-[10px] xs:text-[11px] sm:text-xs text-[#555555] dark:text-gray-400 mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-medium">
                   <span>Rampur, Uttar Pradesh - 244924</span>
                   <span>•</span>
-                  <a href="tel:+919675873737" className="hover:underline hover:text-primary">+91 9675873737</a>
-                  <span>•</span>
                   <a href="mailto:hs96758737@gmail.com" className="hover:underline hover:text-primary">hs96758737@gmail.com</a>
                 </p>
               </div>
