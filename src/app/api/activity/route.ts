@@ -80,6 +80,7 @@ async function fetchLeetCodeData(username: string): Promise<{ data: LeetCodeResu
         Origin: "https://leetcode.com",
       },
       body: JSON.stringify({ query: q, variables: { username } }),
+      next: { revalidate: 3600 },
       signal: AbortSignal.timeout(6000),
     });
 
@@ -136,7 +137,7 @@ async function fetchLeetCodeData(username: string): Promise<{ data: LeetCodeResu
   try {
     const res2 = await fetch(
       `https://leetcode-api-faisalshohag.vercel.app/${encodeURIComponent(username)}`,
-      { signal: AbortSignal.timeout(6000) }
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) }
     );
     if (res2.ok) {
       const d2 = await res2.json();
@@ -195,30 +196,32 @@ export async function GET(request: Request) {
   const leetcodeUser = searchParams.get("leetcode")?.trim() || "Harsharma9675";
   const githubUser = searchParams.get("github")?.trim() || "Harsharma96";
 
-  const { data: leetcodeData, source: leetcodeSource } = await fetchLeetCodeData(leetcodeUser);
+  const [leetcodeResult, githubFetchResult] = await Promise.all([
+    fetchLeetCodeData(leetcodeUser),
+    fetch(
+      `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(githubUser)}?y=last`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) }
+    )
+      .then(async (r) => (r.ok ? await r.json() : null))
+      .catch((err) => {
+        console.warn(`GitHub contributions fetch failed for ${githubUser}:`, err);
+        return null;
+      }),
+  ]);
+
+  const { data: leetcodeData, source: leetcodeSource } = leetcodeResult;
 
   let githubContributions: Array<{ date: string; count: number; level: number }> = [];
   let totalContributions = 116;
   let githubSource = "jogruber_api";
 
-  // Fetch GitHub Contributions Data
-  try {
-    const githubRes = await fetch(
-      `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(githubUser)}?y=last`,
-      { signal: AbortSignal.timeout(6000) }
-    );
-    if (githubRes.ok) {
-      const gData = await githubRes.json();
-      if (gData && Array.isArray(gData.contributions)) {
-        githubContributions = gData.contributions;
-        totalContributions =
-          gData.total?.lastYear ||
-          gData.contributions.reduce((acc: number, c: any) => acc + (c.count || 0), 0);
-      }
-    }
-  } catch (err) {
+  if (githubFetchResult && Array.isArray(githubFetchResult.contributions)) {
+    githubContributions = githubFetchResult.contributions;
+    totalContributions =
+      githubFetchResult.total?.lastYear ||
+      githubFetchResult.contributions.reduce((acc: number, c: any) => acc + (c.count || 0), 0);
+  } else {
     githubSource = "fallback";
-    console.warn(`GitHub contributions fetch failed for ${githubUser}:`, err);
   }
 
   // If github fetch failed or empty, generate a 365-day grid
@@ -238,18 +241,25 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({
-    success: true,
-    leetcode: leetcodeData,
-    github: {
-      username: githubUser,
-      totalContributions,
-      contributions: githubContributions,
+  return NextResponse.json(
+    {
+      success: true,
+      leetcode: leetcodeData,
+      github: {
+        username: githubUser,
+        totalContributions,
+        contributions: githubContributions,
+      },
+      meta: {
+        leetcodeSource,
+        githubSource,
+        lastSynced: new Date().toISOString(),
+      },
     },
-    meta: {
-      leetcodeSource,
-      githubSource,
-      lastSynced: new Date().toISOString(),
-    },
-  });
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      },
+    }
+  );
 }

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ards-project/ard-spec/main/spec/schemas/ai-catalog.schema.json",
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Harsh — .NET Developer Portfolio",
+    "documentationUrl": "https://harsharma.online/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:harsharma.online:content:llms",
+      "displayName": "Harsh Portfolio LLM Summary",
+      "type": "text/plain",
+      "url": "https://harsharma.online/llms.txt",
+      "representativeQueries": [
+        "Who is Harsh and what is his .NET tech stack?",
+        "What projects and certifications does Harsh have?"
+      ]
+    },
+    {
+      "identifier": "urn:air:harsharma.online:api:activity",
+      "displayName": "Harsh GitHub & LeetCode Activity API",
+      "type": "application/json",
+      "url": "https://harsharma.online/api/activity",
+      "representativeQueries": [
+        "What are Harsh's GitHub contributions this year?",
+        "How many LeetCode problems has Harsh solved?"
+      ]
+    }
+  ]
+}

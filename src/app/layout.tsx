@@ -1,25 +1,76 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Archivo_Black, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "@/styles.css";
 import { PortfolioProvider } from "@/context/PortfolioContext";
-import { Toaster } from "sonner";
+
+const archivoBlack = Archivo_Black({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const SITE_URL = "https://harsharma.online";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e6e7e9" },
+    { media: "(prefers-color-scheme: dark)", color: "#090d16" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Harsh — .NET Developer Portfolio",
   description:
     "Harsh is a .NET Developer building efficient, scalable web applications with C#, .NET, MySQL and Next.js. See selected work, skills and certification.",
   authors: [{ name: "Harsh" }],
   keywords: ["Harsh", ".NET Developer", "C#", "MySQL", "Next.js", "Full Stack Developer", "Portfolio"],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: "Harsh — .NET Developer Portfolio",
     description:
       "Harsh is a .NET Developer building efficient, scalable web applications with C#, .NET, MySQL and Next.js.",
+    url: SITE_URL,
+    siteName: "Harsh Portfolio",
     type: "website",
+    images: [
+      {
+        url: "/harsh-3d-model.webp",
+        width: 880,
+        height: 1038,
+        alt: "Harsh — .NET Developer",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Harsh — .NET Developer Portfolio",
     description:
       "Harsh is a .NET Developer building efficient, scalable web applications with C#, .NET, MySQL and Next.js.",
+    images: ["/harsh-3d-model.webp"],
   },
   icons: {
     icon: [
@@ -31,26 +82,55 @@ export const metadata: Metadata = {
   },
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Harsh",
+  jobTitle: ".NET Developer",
+  url: SITE_URL,
+  email: "mailto:hs9675873737@gmail.com",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Rampur",
+    addressRegion: "Uttar Pradesh",
+    addressCountry: "IN",
+  },
+  knowsAbout: ["C#", ".NET", "ASP.NET Core", "MySQL", "Next.js", "HTML", "CSS", "Git"],
+  sameAs: [
+    "https://github.com/Harsharma96",
+    "https://www.linkedin.com/in/harsh-sharma-65382a24a/",
+    "https://x.com/HarshDot_",
+    "https://peerlist.io/harsharma",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${archivoBlack.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable}`}
+    >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+          rel="preload"
+          as="image"
+          type="image/avif"
+          imageSrcSet="/harsh-3d-model-220.avif 220w, /harsh-3d-model-380.avif 380w, /harsh-3d-model-520.avif 520w, /harsh-3d-model.avif 880w"
+          imageSizes="(max-width: 479px) 103px, (max-width: 639px) 145px, (max-width: 1023px) 380px, 364px"
+          fetchPriority="high"
+        />
+        <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Summary" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-foreground selection:text-background">
-        <PortfolioProvider>
-          {children}
-          <Toaster position="top-right" richColors />
-        </PortfolioProvider>
+        <PortfolioProvider>{children}</PortfolioProvider>
       </body>
     </html>
   );

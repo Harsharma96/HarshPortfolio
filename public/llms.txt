@@ -1,0 +1,28 @@
+# Harsh — .NET Developer Portfolio
+
+> Personal portfolio of Harsh, a .NET Developer based in Rampur, Uttar Pradesh, India, building scalable web applications with C#, .NET, MySQL, and Next.js.
+
+## About
+- **Name:** Harsh
+- **Role:** .NET Developer (Full Stack Web Applications)
+- **Location:** Rampur, Uttar Pradesh, India
+- **Core Stack:** C#, .NET, ASP.NET Core, MySQL, Next.js, HTML, CSS, Git / GitHub
+- **Education:** Bachelor of Computer Applications (BCA), Teerthanker Mahaveer University (2026)
+
+## Selected Work
+- [FoodEat — Food Ordering Web Application](https://foodeatwebsite.vercel.app): Responsive food ordering web app built with Next.js, .NET, and MySQL featuring interactive food cards, cart management, and end-to-end ordering flow.
+- [FoodEat Source Code (GitHub)](https://github.com/Harsharma96/ReadytoEatWebsite)
+
+## Certification
+- **Artificial Intelligence for Intermediate** — IBM SkillsBuild / 3C (July 2026)
+  - Machine Learning with Python, Building Chatbots, Linear Regression with PyTorch, Reinforcement Learning, Deep Learning Essentials, Game-playing AI with TensorFlow.
+
+## Profiles & Contact
+- **Website:** https://harsharma.online
+- **Resume:** https://harsharma.online/Harsh_Resume.pdf
+- **GitHub:** https://github.com/Harsharma96
+- **LeetCode:** https://leetcode.com/u/Harsharma9675/
+- **LinkedIn:** https://www.linkedin.com/in/harsh-sharma-65382a24a/
+- **X (Twitter):** https://x.com/HarshDot_
+- **Peerlist:** https://peerlist.io/harsharma
+- **Email:** hs9675873737@gmail.com

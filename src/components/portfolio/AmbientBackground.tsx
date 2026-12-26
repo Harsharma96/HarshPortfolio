@@ -1,48 +1,71 @@
 "use client";
 
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import { InteractiveJaalBackground } from "./InteractiveJaalBackground";
+import dynamic from "next/dynamic";
+import { useEffect, useRef } from "react";
+
+const InteractiveJaalBackground = dynamic(
+  () => import("./InteractiveJaalBackground").then((m) => m.InteractiveJaalBackground),
+  { ssr: false }
+);
 
 export function AmbientBackground() {
-  const { scrollYProgress } = useScroll();
+  const orb1Ref = useRef<HTMLDivElement | null>(null);
+  const orb2Ref = useRef<HTMLDivElement | null>(null);
+  const orb3Ref = useRef<HTMLDivElement | null>(null);
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
-    damping: 30,
-    restDelta: 0.001,
-  });
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  // Parallax shifts tied directly to page scroll
-  const orb1Y = useTransform(smoothProgress, [0, 1], ["0%", "90%"]);
-  const orb1X = useTransform(smoothProgress, [0, 1], ["0%", "30%"]);
+    let rafId: number | null = null;
+    const update = () => {
+      rafId = null;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      if (orb1Ref.current) orb1Ref.current.style.transform = `translate3d(0, ${(p * 240).toFixed(1)}px, 0)`;
+      if (orb2Ref.current) orb2Ref.current.style.transform = `translate3d(0, ${(-p * 220).toFixed(1)}px, 0)`;
+      if (orb3Ref.current) orb3Ref.current.style.transform = `translate3d(0, ${(-p * 180).toFixed(1)}px, 0)`;
+    };
 
-  const orb2Y = useTransform(smoothProgress, [0, 1], ["0%", "-80%"]);
-  const orb2X = useTransform(smoothProgress, [0, 1], ["0%", "-35%"]);
+    const onScroll = () => {
+      if (rafId === null) rafId = requestAnimationFrame(update);
+    };
 
-  const orb3Y = useTransform(smoothProgress, [0, 1], ["0%", "-60%"]);
-  const orb3Scale = useTransform(smoothProgress, [0, 0.5, 1], [1, 1.25, 0.95]);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
-    <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none">
-      {/* Interactive & Animated Grid Mesh (Jaal) */}
+    <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none" aria-hidden="true">
       <InteractiveJaalBackground />
 
-      {/* Parallax Orb 1 - Cyan / Indigo */}
-      <motion.div
-        style={{ y: orb1Y, x: orb1X }}
-        className="absolute -top-[15%] left-[10%] h-[550px] w-[550px] rounded-full bg-gradient-to-br from-sky-400/15 to-indigo-500/12 blur-[130px] will-change-transform"
+      <div
+        ref={orb1Ref}
+        style={{
+          background:
+            "radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(99,102,241,0.08) 45%, transparent 72%)",
+        }}
+        className="absolute -top-[18%] left-[5%] h-[600px] w-[600px] rounded-full"
       />
 
-      {/* Parallax Orb 2 - Violet / Rose */}
-      <motion.div
-        style={{ y: orb2Y, x: orb2X }}
-        className="absolute top-[35%] -right-[10%] h-[620px] w-[620px] rounded-full bg-gradient-to-br from-purple-500/12 to-pink-500/10 blur-[140px] will-change-transform"
+      <div
+        ref={orb2Ref}
+        style={{
+          background:
+            "radial-gradient(circle, rgba(168,85,247,0.13) 0%, rgba(236,72,153,0.06) 45%, transparent 72%)",
+        }}
+        className="absolute top-[30%] -right-[12%] h-[640px] w-[640px] rounded-full"
       />
 
-      {/* Parallax Orb 3 - Emerald / Teal */}
-      <motion.div
-        style={{ y: orb3Y, scale: orb3Scale }}
-        className="absolute bottom-[5%] left-[20%] h-[580px] w-[580px] rounded-full bg-gradient-to-tr from-emerald-400/15 to-teal-500/10 blur-[130px] will-change-transform"
+      <div
+        ref={orb3Ref}
+        style={{
+          background:
+            "radial-gradient(circle, rgba(52,211,153,0.14) 0%, rgba(20,184,166,0.07) 45%, transparent 72%)",
+        }}
+        className="absolute bottom-[0%] left-[15%] h-[600px] w-[600px] rounded-full"
       />
     </div>
   );

@@ -1,4 +1,3 @@
-import { Preloader } from "@/components/portfolio/Preloader";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { AmbientBackground } from "@/components/portfolio/AmbientBackground";
@@ -15,7 +14,6 @@ import { Footer } from "@/components/portfolio/Footer";
 export default function HomePage() {
   return (
     <SmoothScroll>
-      <Preloader />
       <ScrollProgress />
       <AmbientBackground />
       <Navbar />

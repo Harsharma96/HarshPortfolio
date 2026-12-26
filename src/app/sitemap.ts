@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: "https://harsharma.vercel.app",
+      url: "https://harsharma.online",
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,

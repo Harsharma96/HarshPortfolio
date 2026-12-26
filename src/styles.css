@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "tw-animate-css";
+@source not "./components/ui";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -79,7 +79,7 @@
   --secondary: oklch(0.9 0.002 250);
   --secondary-foreground: oklch(0.2 0.004 250);
   --muted: oklch(0.9 0.002 250);
-  --muted-foreground: oklch(0.5 0.005 250);
+  --muted-foreground: oklch(0.41 0.005 250);
   --accent: oklch(0.88 0.003 250);
   --accent-foreground: oklch(0.2 0.004 250);
   --destructive: oklch(0.577 0.245 27.325);
@@ -169,5 +169,48 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--color-primary);
+  }
+}
+
+@keyframes portfolio-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3.5px, 0);
+  }
+}
+
+@keyframes portfolio-float-card {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-0.25deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(0.25deg);
+  }
+}
+
+.animate-float-subtle {
+  animation: portfolio-float 4s ease-in-out infinite;
+}
+
+.animate-float-card {
+  animation: portfolio-float-card 6s ease-in-out infinite;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-subtle,
+  .animate-float-card,
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
   }
 }

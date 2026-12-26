@@ -9,6 +9,12 @@
     "start": "next start -p 8080",
     "lint": "eslint ."
   },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4"
+  ],
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@imgly/background-removal": "^1.7.0",

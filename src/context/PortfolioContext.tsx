@@ -43,13 +43,15 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
               parsed.hero?.avatarUrl === "/harsh-avatar.jpg" ||
               parsed.hero?.avatarUrl === "/harsh-avatar.png" ||
               parsed.hero?.avatarUrl === "/harsh-frame.png" ||
-              parsed.hero?.avatarUrl === "/white-wall-bg.png"
+              parsed.hero?.avatarUrl === "/white-wall-bg.png" ||
+              parsed.hero?.avatarUrl === "/harsh-3d-model.png"
                 ? defaultPortfolioData.hero.avatarUrl
                 : parsed.hero.avatarUrl,
             avatarCutoutUrl:
               !parsed.hero?.avatarCutoutUrl ||
               parsed.hero?.avatarCutoutUrl === "/harsh-avatar-man.png" ||
-              parsed.hero?.avatarCutoutUrl === "/harsh-3d-character.png"
+              parsed.hero?.avatarCutoutUrl === "/harsh-3d-character.png" ||
+              parsed.hero?.avatarCutoutUrl === "/harsh-3d-model.png"
                 ? defaultPortfolioData.hero.avatarCutoutUrl
                 : parsed.hero.avatarCutoutUrl,
             bio:
