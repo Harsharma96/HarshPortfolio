@@ -419,7 +419,47 @@
   animation: mobile-grid-drift 18s ease-in-out infinite;
 }
 
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track-left {
+  animation: marquee-left 28s linear infinite;
+}
+
+.marquee-track-right {
+  animation: marquee-right 34s linear infinite;
+}
+
+.marquee-viewport:hover .marquee-track-left,
+.marquee-viewport:hover .marquee-track-right {
+  animation-play-state: paused;
+}
+
+.marquee-viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .marquee-track-left,
+  .marquee-track-right {
+    animation: none !important;
+  }
   .hero-word-anim {
     animation: none !important;
   }
