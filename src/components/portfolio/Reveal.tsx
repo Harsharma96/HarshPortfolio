@@ -105,23 +105,42 @@ export function Label({ children }: { children: ReactNode }) {
   );
 }
 
+export function FillHeading({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <h2
+      className={`font-[family-name:var(--font-display)] text-2xl sm:text-4xl lg:text-5xl font-bold uppercase leading-[1.02] tracking-tight ${className}`}
+    >
+      {children}
+    </h2>
+  );
+}
+
 export function SectionHeading({
   children,
   kicker,
+  aside,
 }: {
   children: ReactNode;
   kicker?: string;
+  aside?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2 sm:gap-3">
-      {kicker ? (
-        <div>
-          <Label>{kicker}</Label>
-        </div>
-      ) : null}
-      <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-4xl lg:text-5xl font-bold uppercase leading-[1.02] tracking-tight">
-        {children}
-      </h2>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-2 sm:gap-3">
+        {kicker ? (
+          <div>
+            <Label>{kicker}</Label>
+          </div>
+        ) : null}
+        <FillHeading>{children}</FillHeading>
+      </div>
+      {aside}
     </div>
   );
 }

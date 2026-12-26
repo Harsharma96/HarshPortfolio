@@ -38,6 +38,8 @@ import { autoCutImage } from "@/utils/autoCutout";
 import { AvatarCard3D } from "@/components/portfolio/AvatarCard3D";
 import { Activity } from "@/components/portfolio/Activity";
 import { AdminLockScreen } from "@/components/admin/AdminLockScreen";
+import { ProjectsEditor } from "@/components/admin/ProjectsEditor";
+import { mergeWithDefaults } from "@/context/PortfolioContext";
 
 type TabKey = "hero" | "about" | "skills" | "project" | "activity" | "certification" | "contact";
 
@@ -237,7 +239,10 @@ export default function AdminDashboard() {
 
   // Sync state if context changes externally
   const handleSave = () => {
-    updateAll(formData);
+    if (!updateAll(formData)) {
+      toast.error("Could not save — browser storage is full. Try fewer or smaller images.");
+      return;
+    }
     setHasSaved(true);
     toast.success("Portfolio updated successfully! Live changes applied.");
     setTimeout(() => setHasSaved(false), 2500);
@@ -271,7 +276,7 @@ export default function AdminDashboard() {
       const content = event.target?.result as string;
       const success = importJSON(content);
       if (success) {
-        setFormData(JSON.parse(content));
+        setFormData(mergeWithDefaults(JSON.parse(content)));
         toast.success("Portfolio data imported and applied successfully!");
       } else {
         toast.error("Invalid JSON backup file. Import failed.");
@@ -1206,145 +1211,11 @@ export default function AdminDashboard() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="space-y-6"
               >
-                <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-                  <h2 className="font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-tight">
-                    Project (FoodEat) Details
-                  </h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Edit project title, links, technology badges, and 5-step roadmap.
-                  </p>
-
-                  <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Project Title
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.project.title}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            project: { ...formData.project, title: e.target.value },
-                          })
-                        }
-                        className="mt-1.5 w-full rounded-xl border border-border bg-secondary/50 px-3.5 py-2.5 text-sm font-medium outline-none focus:border-foreground"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Subtitle / Classification
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.project.subtitle}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            project: { ...formData.project, subtitle: e.target.value },
-                          })
-                        }
-                        className="mt-1.5 w-full rounded-xl border border-border bg-secondary/50 px-3.5 py-2.5 text-sm font-medium outline-none focus:border-foreground"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Live Demo URL
-                      </label>
-                      <input
-                        type="url"
-                        value={formData.project.liveUrl}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            project: { ...formData.project, liveUrl: e.target.value },
-                          })
-                        }
-                        className="mt-1.5 w-full rounded-xl border border-border bg-secondary/50 px-3.5 py-2.5 text-sm font-medium outline-none focus:border-foreground"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        GitHub Repository URL
-                      </label>
-                      <input
-                        type="url"
-                        value={formData.project.githubUrl}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            project: { ...formData.project, githubUrl: e.target.value },
-                          })
-                        }
-                        className="mt-1.5 w-full rounded-xl border border-border bg-secondary/50 px-3.5 py-2.5 text-sm font-medium outline-none focus:border-foreground"
-                      />
-                    </div>
-
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Description
-                      </label>
-                      <textarea
-                        rows={4}
-                        value={formData.project.description}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            project: { ...formData.project, description: e.target.value },
-                          })
-                        }
-                        className="mt-1.5 w-full rounded-xl border border-border bg-secondary/50 px-3.5 py-2.5 text-sm font-medium leading-relaxed outline-none focus:border-foreground"
-                      />
-                    </div>
-                  </div>
-
-                  {/* 5-step roadmap */}
-                  <div className="mt-8 border-t border-border pt-6">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      Roadmap Steps ({formData.project.steps.length})
-                    </label>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                      {formData.project.steps.map((st, idx) => (
-                        <div key={st.n} className="rounded-2xl border border-border bg-secondary/40 p-4 space-y-2">
-                          <span className="font-[family-name:var(--font-display)] text-lg font-bold text-muted-foreground">
-                            {st.n}
-                          </span>
-                          <input
-                            type="text"
-                            value={st.title}
-                            onChange={(e) => {
-                              const newSteps = [...formData.project.steps];
-                              newSteps[idx] = { ...st, title: e.target.value };
-                              setFormData({
-                                ...formData,
-                                project: { ...formData.project, steps: newSteps },
-                              });
-                            }}
-                            className="w-full rounded-lg border border-border bg-card p-1.5 text-xs font-bold uppercase tracking-wide outline-none"
-                          />
-                          <textarea
-                            rows={3}
-                            value={st.text}
-                            onChange={(e) => {
-                              const newSteps = [...formData.project.steps];
-                              newSteps[idx] = { ...st, text: e.target.value };
-                              setFormData({
-                                ...formData,
-                                project: { ...formData.project, steps: newSteps },
-                              });
-                            }}
-                            className="w-full rounded-lg border border-border bg-card p-1.5 text-xs text-muted-foreground outline-none"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <ProjectsEditor
+                  value={formData.project}
+                  onChange={(project) => setFormData((prev) => ({ ...prev, project }))}
+                />
               </motion.div>
             )}
 

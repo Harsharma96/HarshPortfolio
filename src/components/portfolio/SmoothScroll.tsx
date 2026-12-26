@@ -5,7 +5,7 @@ import { useEffect, type ReactNode } from "react";
 export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     const handleAnchorClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement).closest("a");
+      const target = e.target instanceof Element ? e.target.closest("a") : null;
       if (
         target &&
         target.hash &&

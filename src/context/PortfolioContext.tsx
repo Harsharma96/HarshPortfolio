@@ -1,7 +1,11 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { defaultPortfolioData, type PortfolioData } from "@/data/portfolioDefaults";
+import {
+  defaultPortfolioData,
+  normalizeProjectSection,
+  type PortfolioData,
+} from "@/data/portfolioDefaults";
 
 const STORAGE_KEY = "harsh_portfolio_data_v1";
 const SYNC_EVENT = "harsh_portfolio_sync";
@@ -15,7 +19,7 @@ interface PortfolioContextType {
   updateActivity: (activityData: Partial<PortfolioData["activity"]>) => void;
   updateCertification: (certData: Partial<PortfolioData["certification"]>) => void;
   updateContact: (contactData: Partial<PortfolioData["contact"]>) => void;
-  updateAll: (newData: PortfolioData) => void;
+  updateAll: (newData: PortfolioData) => boolean;
   resetToDefaults: () => void;
   exportJSON: () => string;
   importJSON: (jsonStr: string) => boolean;
@@ -23,74 +27,81 @@ interface PortfolioContextType {
 
 const PortfolioContext = createContext<PortfolioContextType | null>(null);
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mergeWithDefaults(parsed: any): PortfolioData {
+  const legacyAvatars = new Set([
+    "/harsh-avatar.jpg",
+    "/harsh-avatar.png",
+    "/harsh-frame.png",
+    "/white-wall-bg.png",
+    "/harsh-3d-model.png",
+  ]);
+  const legacyCutouts = new Set([
+    "/harsh-avatar-man.png",
+    "/harsh-3d-character.png",
+    "/harsh-3d-model.png",
+  ]);
+
+  const project = normalizeProjectSection(parsed.project);
+  project.items = project.items.map((item) => ({
+    ...item,
+    images: item.images.map((img) => (img === "/foodeat.jpg" ? "/foodeat.webp" : img)),
+  }));
+
+  return {
+    hero: {
+      ...defaultPortfolioData.hero,
+      ...parsed.hero,
+      avatarUrl:
+        !parsed.hero?.avatarUrl || legacyAvatars.has(parsed.hero.avatarUrl)
+          ? defaultPortfolioData.hero.avatarUrl
+          : parsed.hero.avatarUrl,
+      avatarCutoutUrl:
+        !parsed.hero?.avatarCutoutUrl || legacyCutouts.has(parsed.hero.avatarCutoutUrl)
+          ? defaultPortfolioData.hero.avatarCutoutUrl
+          : parsed.hero.avatarCutoutUrl,
+      bio:
+        !parsed.hero?.bio ||
+        parsed.hero?.bio.includes("Motivated and detail-oriented .NET Developer passionate about building")
+          ? defaultPortfolioData.hero.bio
+          : parsed.hero.bio,
+    },
+    about: { ...defaultPortfolioData.about, ...parsed.about },
+    skills: { ...defaultPortfolioData.skills, ...parsed.skills },
+    project,
+    activity: {
+      ...defaultPortfolioData.activity,
+      ...(parsed.activity || {}),
+      leetcodeUsername:
+        !parsed.activity?.leetcodeUsername || parsed.activity?.leetcodeUsername === "Harsh200509"
+          ? defaultPortfolioData.activity.leetcodeUsername
+          : parsed.activity.leetcodeUsername,
+      githubUsername: !parsed.activity?.githubUsername
+        ? defaultPortfolioData.activity.githubUsername
+        : parsed.activity.githubUsername,
+    },
+    certification: { ...defaultPortfolioData.certification, ...parsed.certification },
+    contact: {
+      ...defaultPortfolioData.contact,
+      ...parsed.contact,
+      socials: { ...defaultPortfolioData.contact.socials, ...(parsed.contact?.socials || {}) },
+    },
+  };
+}
+
 export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<PortfolioData>(defaultPortfolioData);
-  const [isLoaded, setIsLoaded] = useState(false);
 
-  // Load initial data from localStorage (on client side)
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        // Merge with defaults in case of missing keys
-        setData({
-          hero: {
-            ...defaultPortfolioData.hero,
-            ...parsed.hero,
-            avatarUrl:
-              !parsed.hero?.avatarUrl ||
-              parsed.hero?.avatarUrl === "/harsh-avatar.jpg" ||
-              parsed.hero?.avatarUrl === "/harsh-avatar.png" ||
-              parsed.hero?.avatarUrl === "/harsh-frame.png" ||
-              parsed.hero?.avatarUrl === "/white-wall-bg.png" ||
-              parsed.hero?.avatarUrl === "/harsh-3d-model.png"
-                ? defaultPortfolioData.hero.avatarUrl
-                : parsed.hero.avatarUrl,
-            avatarCutoutUrl:
-              !parsed.hero?.avatarCutoutUrl ||
-              parsed.hero?.avatarCutoutUrl === "/harsh-avatar-man.png" ||
-              parsed.hero?.avatarCutoutUrl === "/harsh-3d-character.png" ||
-              parsed.hero?.avatarCutoutUrl === "/harsh-3d-model.png"
-                ? defaultPortfolioData.hero.avatarCutoutUrl
-                : parsed.hero.avatarCutoutUrl,
-            bio:
-              !parsed.hero?.bio ||
-              parsed.hero?.bio.includes("Motivated and detail-oriented .NET Developer passionate about building")
-                ? defaultPortfolioData.hero.bio
-                : parsed.hero.bio,
-          },
-          about: { ...defaultPortfolioData.about, ...parsed.about },
-          skills: { ...defaultPortfolioData.skills, ...parsed.skills },
-          project: { ...defaultPortfolioData.project, ...parsed.project },
-          activity: {
-            ...defaultPortfolioData.activity,
-            ...(parsed.activity || {}),
-            leetcodeUsername:
-              !parsed.activity?.leetcodeUsername ||
-              parsed.activity?.leetcodeUsername === "Harsh200509"
-                ? defaultPortfolioData.activity.leetcodeUsername
-                : parsed.activity.leetcodeUsername,
-            githubUsername:
-              !parsed.activity?.githubUsername
-                ? defaultPortfolioData.activity.githubUsername
-                : parsed.activity.githubUsername,
-          },
-          certification: { ...defaultPortfolioData.certification, ...parsed.certification },
-          contact: {
-            ...defaultPortfolioData.contact,
-            ...parsed.contact,
-            socials: { ...defaultPortfolioData.contact.socials, ...(parsed.contact?.socials || {}) },
-          },
-        });
+        setData(mergeWithDefaults(JSON.parse(saved)));
       }
     } catch (e) {
       console.warn("Could not load stored portfolio data:", e);
-    } finally {
-      setIsLoaded(true);
     }
 
-    // Listen to sync events from other tabs / components
     const handleSync = (e: Event) => {
       const customEvent = e as CustomEvent<PortfolioData>;
       if (customEvent.detail) {
@@ -102,57 +113,40 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(SYNC_EVENT, handleSync);
   }, []);
 
-  // Helper to persist & broadcast
-  const persistAndBroadcast = (updated: PortfolioData) => {
+  const persistAndBroadcast = (updated: PortfolioData): boolean => {
     setData(updated);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: updated }));
+      return true;
     } catch (e) {
       console.error("Failed to persist portfolio data:", e);
+      return false;
     }
   };
 
   const updateHero = (heroData: Partial<PortfolioData["hero"]>) => {
-    persistAndBroadcast({
-      ...data,
-      hero: { ...data.hero, ...heroData },
-    });
+    persistAndBroadcast({ ...data, hero: { ...data.hero, ...heroData } });
   };
 
   const updateAbout = (aboutData: Partial<PortfolioData["about"]>) => {
-    persistAndBroadcast({
-      ...data,
-      about: { ...data.about, ...aboutData },
-    });
+    persistAndBroadcast({ ...data, about: { ...data.about, ...aboutData } });
   };
 
   const updateSkills = (skillsData: Partial<PortfolioData["skills"]>) => {
-    persistAndBroadcast({
-      ...data,
-      skills: { ...data.skills, ...skillsData },
-    });
+    persistAndBroadcast({ ...data, skills: { ...data.skills, ...skillsData } });
   };
 
   const updateProject = (projectData: Partial<PortfolioData["project"]>) => {
-    persistAndBroadcast({
-      ...data,
-      project: { ...data.project, ...projectData },
-    });
+    persistAndBroadcast({ ...data, project: { ...data.project, ...projectData } });
   };
 
   const updateActivity = (activityData: Partial<PortfolioData["activity"]>) => {
-    persistAndBroadcast({
-      ...data,
-      activity: { ...data.activity, ...activityData },
-    });
+    persistAndBroadcast({ ...data, activity: { ...data.activity, ...activityData } });
   };
 
   const updateCertification = (certData: Partial<PortfolioData["certification"]>) => {
-    persistAndBroadcast({
-      ...data,
-      certification: { ...data.certification, ...certData },
-    });
+    persistAndBroadcast({ ...data, certification: { ...data.certification, ...certData } });
   };
 
   const updateContact = (contactData: Partial<PortfolioData["contact"]>) => {
@@ -166,9 +160,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const updateAll = (newData: PortfolioData) => {
-    persistAndBroadcast(newData);
-  };
+  const updateAll = (newData: PortfolioData) => persistAndBroadcast(newData);
 
   const resetToDefaults = () => {
     persistAndBroadcast(defaultPortfolioData);
@@ -179,18 +171,13 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const exportJSON = () => {
-    return JSON.stringify(data, null, 2);
-  };
+  const exportJSON = () => JSON.stringify(data, null, 2);
 
   const importJSON = (jsonStr: string): boolean => {
     try {
-      const parsed = JSON.parse(jsonStr) as PortfolioData;
-      if (!parsed.hero || !parsed.contact) {
-        return false;
-      }
-      persistAndBroadcast(parsed);
-      return true;
+      const parsed = JSON.parse(jsonStr);
+      if (!parsed.hero || !parsed.contact) return false;
+      return persistAndBroadcast(mergeWithDefaults(parsed));
     } catch {
       return false;
     }
