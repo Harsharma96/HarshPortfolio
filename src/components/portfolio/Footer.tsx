@@ -34,6 +34,7 @@ export function Footer() {
   ].filter(Boolean) as Array<{ label: string; href: string }>;
 
   const brandName = (hero.name || "Harsh").trim();
+  const wordmarkText = "HARSHARMA";
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -134,7 +135,7 @@ export function Footer() {
         <div className="relative z-10 mt-6 sm:mt-8 border-t border-white/12" aria-hidden="true" />
 
         {/* Cinematic Spotlight + 3D Parallax Wordmark (ZERO clipping, ZERO shadow, ZERO blur) */}
-        <CinematicWordmark name={brandName} />
+        <CinematicWordmark name={wordmarkText} />
 
         {/* Bottom Hairline Bar */}
         <div className="relative z-10 border-t border-white/12 pt-3.5 sm:pt-4 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
@@ -253,15 +254,15 @@ function CinematicWordmark({ name }: { name: string }) {
     flashTimer.current = setTimeout(() => setFlash(false), 900);
   };
 
-  // Dynamic font size so any name stays monumental with generous side margin (ZERO clipping!)
+  // Dynamic font size calibrated for 9-letter uppercase "HARSHARMA" with ZERO overflow on mobile or desktop
   const len = Math.max(3, name.length);
-  const vw = Math.min(19.5, 98 / len);
+  const vw = Math.min(18, 102 / len);
   const fontSizeStyle = {
-    fontSize: `clamp(3.8rem, ${vw.toFixed(1)}vw, 14.5rem)`,
+    fontSize: `clamp(2.25rem, ${vw.toFixed(1)}vw, 10.25rem)`,
   };
 
   const wordClasses =
-    "block whitespace-nowrap font-[family-name:var(--font-sans)] font-extrabold leading-[1.12] tracking-[-0.06em] px-[0.14em]";
+    "block whitespace-nowrap uppercase font-[family-name:var(--font-sans)] font-extrabold leading-[1.12] tracking-[-0.04em] px-[0.12em]";
 
   return (
     <div
@@ -292,7 +293,7 @@ function CinematicWordmark({ name }: { name: string }) {
           {name}
           <span
             aria-hidden="true"
-            className="inline-block align-baseline ml-[0.04em] h-[0.15em] w-[0.15em] rounded-full"
+            className="inline-block align-baseline ml-[0.03em] h-[0.13em] w-[0.13em] rounded-full"
             style={{ background: "var(--accent-a)" }}
           />
         </h2>
@@ -321,7 +322,7 @@ function CinematicWordmark({ name }: { name: string }) {
         >
           {name}
           <span
-            className="inline-block align-baseline ml-[0.04em] h-[0.15em] w-[0.15em] rounded-full"
+            className="inline-block align-baseline ml-[0.03em] h-[0.13em] w-[0.13em] rounded-full"
             style={{ background: "var(--accent-a)" }}
           />
         </span>
