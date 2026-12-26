@@ -261,7 +261,7 @@ function ExhibitTrack({ items }: { items: ProjectItem[] }) {
             ringRef.current.style.transform = "translate3d(-120px, -120px, 0) scale(0.72)";
           }
         }}
-        className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden rounded-2xl sm:rounded-3xl pt-20 pb-5 sm:pb-6"
+        className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-x-clip rounded-2xl sm:rounded-3xl pt-24 pb-5 sm:pb-6"
       >
         <div
           ref={trackRef}
@@ -414,7 +414,7 @@ function Exhibit({
 
   return (
     <article
-      className={`group/ex relative flex h-full flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card text-card-foreground transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:-translate-y-1.5 hover:border-[var(--accent)] ${
+      className={`group/ex relative flex h-full flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card text-card-foreground transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:-translate-y-1 hover:border-[var(--accent)] ${
         compact ? "p-4 xl:p-5 2xl:p-6" : "p-4 sm:p-6"
       }`}
       style={{ "--accent": ACCENT } as React.CSSProperties}
@@ -446,7 +446,9 @@ function Exhibit({
 
       <div
         className={`relative z-10 mt-3 overflow-hidden rounded-xl border border-border bg-secondary/45 transition-colors duration-300 group-hover/ex:border-foreground/20 ${
-          compact ? "aspect-[16/8.5] 2xl:aspect-[16/9]" : "aspect-[16/10]"
+          compact
+            ? "aspect-[16/8.5] max-h-[24svh] w-full 2xl:aspect-[16/9] 2xl:max-h-[28svh]"
+            : "aspect-[16/10]"
         }`}
       >
         <div className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/ex:scale-[1.035]">
