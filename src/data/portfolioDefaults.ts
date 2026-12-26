@@ -174,6 +174,25 @@ export const defaultPortfolioData: PortfolioData = {
           { n: "05", title: "UX", text: "Focused on responsiveness, performance and user engagement." },
         ],
       },
+      {
+        id: "invitima",
+        title: "invitima",
+        subtitle: "Digital web Wedding Invitation",
+        description:
+          "INVITIMA – Your Wedding, Your Story, Your Own Domain.\nMake your special moments unforgettable with beautiful digital invitations.\nWith INVITIMA, create stunning animated wedding invitation websites in just 2 minutes. Choose your favourite template, add your wedding details, and get your very own invitation webpage with a unique domain.\n\nShare your invitation with family and friends through a simple link and let everyone experience your celebration in a beautiful new way.",
+        tech: ["Next.js", "Node.js"],
+        liveUrl: "https://invitima.com/",
+        githubUrl: "",
+        images: [],
+        role: "Backend developer",
+        visual: "mobile",
+        steps: [
+          { n: "01", title: "Templates", text: "Animated digital wedding invitation templates." },
+          { n: "02", title: "Custom Domain", text: "Personal invitation webpage with a unique domain." },
+          { n: "03", title: "Backend", text: "Scalable Node.js backend powering live invitations." },
+          { n: "04", title: "Sharing", text: "Instant shareable link for family and friends." },
+        ],
+      },
     ],
   },
   activity: {

@@ -71,6 +71,11 @@ export function ProjectsEditor({
               Each project becomes a sticky card that stacks on scroll. Order here = order on the
               site.
             </p>
+            <p className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
+              Note: Admin changes save in this browser only (localStorage). To show new projects on
+              mobile &amp; for all visitors, export JSON and update <code>portfolioDefaults.ts</code>{" "}
+              (or connect a cloud database).
+            </p>
           </div>
           <button
             type="button"
