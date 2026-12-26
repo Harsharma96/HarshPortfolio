@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowUpRight, Github } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import { Card, SectionHeading } from "./Reveal";
 import { usePortfolio } from "@/context/PortfolioContext";
 import type { ProjectItem, ProjectVisual } from "@/data/portfolioDefaults";
@@ -10,17 +10,34 @@ const ACCENT = "var(--accent-a)";
 const ACCENT_2 = "var(--accent-b)";
 const VISUALS: Exclude<ProjectVisual, "auto">[] = ["dashboard", "modules", "mobile", "landing"];
 
+const ENTRY_PER_CARD = 0.34;
+const HOLD_FACTOR = 0.22;
+
+function clamp01(v: number) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function easeOutCubic(t: number) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return isDesktop;
+}
+
 export function Projects() {
   const { data } = usePortfolio();
   const { project } = data;
   const items = project.items || [];
-
-  const gridCols =
-    items.length === 1
-      ? "grid-cols-1 max-w-2xl mx-auto"
-      : items.length === 2
-        ? "grid-cols-1 md:grid-cols-2"
-        : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+  const isDesktop = useIsDesktop();
 
   return (
     <section id="work" className="mt-4 sm:mt-5 scroll-mt-28">
@@ -40,92 +57,377 @@ export function Projects() {
         </Card>
       </div>
 
-      {items.length > 0 && (
-        <div
-          data-gsap="projects-grid"
-          className={`mt-4 sm:mt-5 grid gap-4 sm:gap-5 items-stretch [perspective:1400px] ${gridCols}`}
-        >
-          {items.map((item, i) => (
-            <div
-              key={item.id || i}
-              data-gsap="exhibit-card"
-              className="h-full [transform-style:preserve-3d]"
-            >
-              <Exhibit item={item} index={i} />
-            </div>
-          ))}
-        </div>
-      )}
+      {items.length > 0 &&
+        (isDesktop ? <ExhibitTrack items={items} /> : <MobileStack items={items} />)}
     </section>
   );
 }
 
-/* ───────── Exhibit card (3D mouse tilt + accent spotlight, zero shadow/blur) ───────── */
+/* ───────── Desktop: Scroll-driven 3D Exhibit Stage (no cut-off, no stuck opacity:0) ───────── */
 
-function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
-  const number = String(index + 1).padStart(2, "0");
-  const visual =
-    item.visual && item.visual !== "auto" ? item.visual : VISUALS[index % VISUALS.length];
+function ExhibitTrack({ items }: { items: ProjectItem[] }) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const barRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLSpanElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const vpRectRef = useRef<DOMRect | null>(null);
+  const ringRafRef = useRef<number | null>(null);
+  const hoveringRef = useRef(false);
 
-  const cardRef = useRef<HTMLElement | null>(null);
-  const spotRef = useRef<HTMLSpanElement | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const [layout, setLayout] = useState({ w: 1280, h: 800, distance: 0 });
+  const [hovering, setHovering] = useState(false);
 
-  const handlePointerMove = (e: ReactPointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
+  useEffect(() => {
+    hoveringRef.current = hovering;
+  }, [hovering]);
 
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      const rx = (0.5 - py) * 7;
-      const ry = (px - 0.5) * 9;
-      el.style.transition = "transform 120ms ease-out, border-color 220ms ease";
-      el.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
-      if (spotRef.current) {
-        spotRef.current.style.background = `radial-gradient(420px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, color-mix(in oklab, var(--accent-a) 13%, transparent), transparent 62%)`;
+  const entry = Math.max(0.5, items.length * ENTRY_PER_CARD) * layout.h;
+  const hold = HOLD_FACTOR * layout.h;
+  const total = Math.max(1, entry + layout.distance + hold);
+  const entryEnd = entry / total;
+  const panEnd = (entry + layout.distance) / total;
+
+  useEffect(() => {
+    const measure = () => {
+      if (!trackRef.current || !viewportRef.current) return;
+      const vp = viewportRef.current;
+      const vpW = vp.clientWidth || window.innerWidth;
+      const vpH = vp.clientHeight || window.innerHeight;
+      const distance = Math.max(0, trackRef.current.scrollWidth - vpW);
+      setLayout((prev) =>
+        Math.abs(prev.w - vpW) < 2 &&
+        Math.abs(prev.h - vpH) < 2 &&
+        Math.abs(prev.distance - distance) < 2
+          ? prev
+          : { w: vpW, h: vpH, distance }
+      );
+    };
+    measure();
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
+  }, [items.length]);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let rafId: number | null = null;
+    let current = 0;
+    let target = 0;
+    let animating = false;
+    let lastActive = -1;
+
+    const getScrollProgress = () => {
+      const outer = outerRef.current;
+      if (!outer) return 0;
+      const rect = outer.getBoundingClientRect();
+      // Pre-start slightly before sticky locks so Exhibit 01 is already gliding in smoothly!
+      const preStart = Math.min(window.innerHeight * 0.42, 340);
+      const scrollable = Math.max(1, rect.height - window.innerHeight + preStart);
+      return clamp01((preStart - rect.top) / scrollable);
+    };
+
+    const applyProgress = (p: number) => {
+      if (reduced) p = 1;
+
+      const travel = Math.min(layout.w * 0.44, 480);
+      const panRange = Math.max(0.001, panEnd - entryEnd);
+      const panP = layout.distance > 0 ? clamp01((p - entryEnd) / panRange) : 0;
+
+      if (trackRef.current) {
+        trackRef.current.style.transform = `translate3d(${(-panP * layout.distance).toFixed(1)}px, 0, 0)`;
+      }
+      if (barRef.current) {
+        barRef.current.style.transform = `scale3d(${Math.max(0.04, p).toFixed(4)}, 1, 1)`;
+      }
+      if (hintRef.current) {
+        hintRef.current.style.opacity = String(clamp01(1 - p / 0.65).toFixed(3));
+      }
+
+      let settledCount = 0;
+      const n = items.length;
+      const spanPerCard = n > 1 ? entryEnd / (n + 0.55) : entryEnd * 0.72;
+
+      for (let i = 0; i < n; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+
+        const r0 = i * spanPerCard * 0.78;
+        const r1 = Math.min(entryEnd, r0 + spanPerCard * 1.45);
+        const rawT = clamp01((p - r0) / Math.max(0.001, r1 - r0));
+        const t = easeOutCubic(rawT);
+
+        if (rawT > 0.45) settledCount++;
+
+        // Balanced alternating 3D fly-in for 2 cards; sweeping right-to-left for 3+
+        const dir = n === 2 ? (i === 0 ? -1 : 1) : 1;
+        const x = (1 - t) * travel * dir * (n === 2 ? 0.58 : 0.88);
+        const y = (1 - t) * (i === 0 ? 52 : 76);
+        const ry = (1 - t) * (dir === -1 ? 26 : -28);
+        const rz = (1 - t) * (dir === -1 ? -4.5 : 5);
+        const sc = 0.86 + 0.14 * t;
+        // Never leave the very first card completely invisible!
+        const minOpacity = i === 0 ? 0.35 : 0.12;
+        const op = minOpacity + (1 - minOpacity) * clamp01(rawT * 1.45);
+
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        el.style.opacity = op.toFixed(3);
+      }
+
+      const activeIdx = Math.max(1, Math.min(n, settledCount || 1));
+      if (counterRef.current && activeIdx !== lastActive) {
+        lastActive = activeIdx;
+        counterRef.current.textContent = `${String(activeIdx).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+      }
+    };
+
+    const tick = () => {
+      const diff = target - current;
+      if (Math.abs(diff) < 0.0008) {
+        current = target;
+        applyProgress(current);
+        animating = false;
+        rafId = null;
+        return;
+      }
+      current += diff * 0.14;
+      applyProgress(current);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const onScroll = () => {
+      target = getScrollProgress();
+      if (!animating) {
+        animating = true;
+        if (rafId === null) rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    current = target = getScrollProgress();
+    applyProgress(current);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [items.length, layout.w, layout.h, layout.distance, entryEnd, panEnd, total]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !ringRef.current) return;
+    if (!vpRectRef.current && viewportRef.current) {
+      vpRectRef.current = viewportRef.current.getBoundingClientRect();
+    }
+    const r = vpRectRef.current;
+    if (!r) return;
+    const mx = e.clientX - r.left;
+    const my = e.clientY - r.top;
+    if (ringRafRef.current !== null) cancelAnimationFrame(ringRafRef.current);
+    ringRafRef.current = requestAnimationFrame(() => {
+      ringRafRef.current = null;
+      if (ringRef.current) {
+        const s = hoveringRef.current ? 1.25 : 0.72;
+        ringRef.current.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) scale(${s})`;
       }
     });
   };
 
-  const handlePointerLeave = () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    const el = cardRef.current;
-    if (!el) return;
-    el.style.transition = "transform 480ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease";
-    el.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(0px)";
-  };
+  return (
+    <div
+      ref={outerRef}
+      className="relative mt-4 sm:mt-5"
+      style={{ height: `calc(100svh + ${Math.round(entry + layout.distance + hold)}px)` }}
+    >
+      <div
+        ref={viewportRef}
+        onPointerEnter={() => {
+          if (viewportRef.current) vpRectRef.current = viewportRef.current.getBoundingClientRect();
+        }}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={() => {
+          vpRectRef.current = null;
+          setHovering(false);
+          if (ringRef.current) {
+            ringRef.current.style.transform = "translate3d(-120px, -120px, 0) scale(0.72)";
+          }
+        }}
+        className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden rounded-2xl sm:rounded-3xl pt-20 pb-5 sm:pb-6"
+      >
+        <div
+          ref={trackRef}
+          className={`relative flex w-max items-stretch gap-5 xl:gap-8 px-[4vw] will-change-transform ${
+            layout.distance > 0 ? "self-start" : "self-center"
+          }`}
+          style={{ perspective: 1500 }}
+        >
+          {items.map((item, i) => (
+            <div
+              key={item.id || i}
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
+              style={{
+                transformOrigin: items.length === 2 ? (i === 0 ? "right center" : "left center") : "left center",
+              }}
+              onPointerEnter={() => setHovering(true)}
+              onPointerLeave={() => setHovering(false)}
+              className="w-[min(450px,42vw)] min-w-[330px] shrink-0 will-change-transform"
+            >
+              <Exhibit item={item} index={i} compact />
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom stage progress bar + active count */}
+        <div className="relative mx-[4vw] mt-5 sm:mt-6 flex items-center gap-4">
+          <span
+            ref={counterRef}
+            className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-foreground/85 tabular-nums"
+          >
+            01 / {String(items.length).padStart(2, "0")}
+          </span>
+          <div className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-border">
+            <div
+              ref={barRef}
+              className="absolute inset-0 origin-left will-change-transform"
+              style={{
+                transform: "scale3d(0.04, 1, 1)",
+                background: `linear-gradient(90deg, ${ACCENT}, ${ACCENT_2})`,
+              }}
+            />
+          </div>
+          <span
+            ref={hintRef}
+            className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground transition-opacity duration-200"
+          >
+            Scroll <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </div>
+
+        {/* Minimal accent ring cursor */}
+        <div
+          ref={ringRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-20 h-14 w-14 -ml-7 -mt-7 rounded-full border-2 transition-[opacity,border-color] duration-200"
+          style={{
+            borderColor: ACCENT,
+            opacity: hovering ? 0.85 : 0.38,
+            transform: "translate3d(-120px, -120px, 0) scale(0.72)",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Mobile / tablet: silky sticky stacking cards with subtle depth scale ───────── */
+
+function MobileStack({ items }: { items: ProjectItem[] }) {
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let rafId: number | null = null;
+
+    const update = () => {
+      rafId = null;
+      const n = items.length;
+      for (let i = 0; i < n - 1; i++) {
+        const cur = cardRefs.current[i];
+        const next = cardRefs.current[i + 1];
+        if (!cur || !next) continue;
+        const curRect = cur.getBoundingClientRect();
+        const nextRect = next.getBoundingClientRect();
+        const overlap = clamp01((curRect.bottom - nextRect.top) / Math.max(120, curRect.height));
+        const sc = 1 - overlap * 0.045;
+        const op = 1 - overlap * 0.22;
+        cur.style.transform = `scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, 1)`;
+        cur.style.opacity = op.toFixed(3);
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId === null) rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [items.length]);
+
+  return (
+    <div className="relative mt-4 sm:mt-5 [--stack-step:2.2rem] [--stack-top:5.15rem]">
+      {items.map((item, i) => {
+        const isLast = i === items.length - 1;
+        const total = items.length;
+        const top = `calc(var(--stack-top) + min(${i} * var(--stack-step), ${i} * (24svh / ${Math.max(total - 1, 1)})))`;
+        return (
+          <div
+            key={item.id || i}
+            className={`sticky ${isLast ? "" : "mb-[8vh]"}`}
+            style={{ top, zIndex: i + 1 }}
+          >
+            <div
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
+              className="origin-top will-change-transform"
+            >
+              <Exhibit item={item} index={i} />
+            </div>
+          </div>
+        );
+      })}
+      <div aria-hidden="true" className="h-[4vh]" />
+    </div>
+  );
+}
+
+/* ───────── Exhibit card (zero shadow/blur, crisp hover sweep + animated wireframes) ───────── */
+
+function Exhibit({
+  item,
+  index,
+  compact = false,
+}: {
+  item: ProjectItem;
+  index: number;
+  compact?: boolean;
+}) {
+  const number = String(index + 1).padStart(2, "0");
+  const visual =
+    item.visual && item.visual !== "auto" ? item.visual : VISUALS[index % VISUALS.length];
 
   return (
     <article
-      ref={cardRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="group/ex relative flex h-full flex-col overflow-hidden rounded-[24px] sm:rounded-[30px] border border-border bg-card p-5 sm:p-7 xl:p-8 text-card-foreground hover:border-[var(--accent)]"
-      style={{ "--accent": ACCENT, willChange: "transform" } as React.CSSProperties}
+      className={`group/ex relative flex h-full flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card text-card-foreground transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:-translate-y-1.5 hover:border-[var(--accent)] ${
+        compact ? "p-4 xl:p-5 2xl:p-6" : "p-4 sm:p-6"
+      }`}
+      style={{ "--accent": ACCENT } as React.CSSProperties}
     >
-      {/* Top accent sweep bar on hover */}
+      {/* Top gradient sweep bar */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/ex:scale-x-100"
         style={{ background: `linear-gradient(90deg, ${ACCENT}, ${ACCENT_2})` }}
       />
 
-      {/* Mouse-following soft accent tint (zero blur filter, zero shadow) */}
+      {/* Crisp subtle hover tint (no blur, no shadow) */}
       <span
-        ref={spotRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover/ex:opacity-100"
-        style={{
-          background:
-            "radial-gradient(420px circle at 50% 0%, color-mix(in oklab, var(--accent-a) 11%, transparent), transparent 62%)",
-        }}
+        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--accent)] opacity-0 transition-opacity duration-300 group-hover/ex:opacity-[0.04]"
       />
 
-      <header className="relative z-10 flex items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
+      <header className="relative z-10 flex items-center justify-between gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
         <span className="inline-flex items-center gap-2 text-muted-foreground">
           <span
             className="h-1.5 w-1.5 rounded-full transition-transform duration-300 group-hover/ex:scale-125"
@@ -138,32 +440,39 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
       </header>
 
       <div
-        data-gsap="exhibit-wire"
-        className="relative z-10 mt-4 sm:mt-5 aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-secondary/45 transition-colors duration-300 group-hover/ex:border-foreground/20"
+        className={`relative z-10 mt-3 overflow-hidden rounded-xl border border-border bg-secondary/45 transition-colors duration-300 group-hover/ex:border-foreground/20 ${
+          compact ? "aspect-[16/8.5] 2xl:aspect-[16/9]" : "aspect-[16/10]"
+        }`}
       >
         <div className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/ex:scale-[1.035]">
           <Wireframe kind={visual} title={item.title} />
         </div>
       </div>
 
-      <div data-gsap="exhibit-body" className="relative z-10">
-        <h3 className="mt-5 sm:mt-6 font-[family-name:var(--font-display)] text-2xl sm:text-[2rem] leading-[1.05] tracking-tight [text-wrap:balance] transition-colors duration-200 group-hover/ex:text-[var(--accent)]">
-          {item.title}
-        </h3>
+      <h3
+        className={`relative z-10 mt-4 font-[family-name:var(--font-display)] leading-[1.05] tracking-tight [text-wrap:balance] transition-colors duration-200 group-hover/ex:text-[var(--accent)] ${
+          compact ? "text-[1.6rem] xl:text-[1.8rem]" : "text-2xl sm:text-[1.75rem]"
+        }`}
+      >
+        {item.title}
+      </h3>
 
-        {item.description && (
-          <p className="mt-2.5 line-clamp-4 sm:line-clamp-5 whitespace-pre-line text-[13px] sm:text-sm leading-relaxed text-muted-foreground">
-            {item.description}
-          </p>
-        )}
-      </div>
+      {item.description && (
+        <p
+          className={`relative z-10 mt-2 whitespace-pre-line text-[13px] sm:text-sm leading-relaxed text-muted-foreground ${
+            compact ? "line-clamp-3 2xl:line-clamp-4" : "line-clamp-3 sm:line-clamp-4"
+          }`}
+        >
+          {item.description}
+        </p>
+      )}
 
       {item.tech.length > 0 && (
-        <ul data-gsap="exhibit-tech" className="relative z-10 mt-4 sm:mt-5 flex flex-wrap gap-1.5 sm:gap-2">
+        <ul className="relative z-10 mt-3.5 flex flex-wrap gap-1.5">
           {item.tech.map((t) => (
             <li
               key={t}
-              className="rounded-lg border border-border bg-secondary/50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 group-hover/ex:border-foreground/25"
+              className="rounded-md border border-border bg-secondary/50 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 group-hover/ex:border-foreground/25"
             >
               {t}
             </li>
@@ -171,15 +480,15 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
         </ul>
       )}
 
-      <div data-gsap="exhibit-actions" className="relative z-10 mt-auto pt-6">
+      <div className="relative z-10 mt-auto pt-4">
         {(item.liveUrl || item.githubUrl) && (
-          <div className="mb-4 flex gap-2.5">
+          <div className="mb-3.5 flex gap-2">
             {item.liveUrl && (
               <a
                 href={item.liveUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="group/btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
+                className="group/btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary-foreground transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
               >
                 Live site
                 <ArrowUpRight
@@ -193,7 +502,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
                 href={item.githubUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-border bg-secondary/40 px-4 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-secondary active:scale-95"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-border bg-secondary/40 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-secondary active:scale-95"
               >
                 <Github className="h-3.5 w-3.5" aria-hidden="true" />
                 Code
@@ -202,7 +511,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
           </div>
         )}
         {item.role && (
-          <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
+          <div className="flex items-center justify-between gap-3 border-t border-border pt-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
             <span className="text-muted-foreground">Role</span>
             <span className="truncate text-right">{item.role}</span>
           </div>
@@ -221,7 +530,7 @@ const muted = (pct: number) => `color-mix(in oklab, var(--foreground) ${pct}%, t
 function Logo({ title }: { title: string }) {
   return (
     <span
-      className="grid h-[16px] w-[16px] shrink-0 place-items-center rounded-[4px] text-[8px] font-bold leading-none text-white"
+      className="grid h-[15px] w-[15px] shrink-0 place-items-center rounded-[4px] text-[8px] font-bold leading-none text-white"
       style={{ background: ACCENT }}
     >
       {title.trim().charAt(0).toUpperCase() || "•"}
@@ -231,7 +540,7 @@ function Logo({ title }: { title: string }) {
 
 function AppTitle({ title }: { title: string }) {
   return (
-    <span className="truncate font-[family-name:var(--font-display)] text-[10px] leading-none tracking-tight text-foreground/85">
+    <span className="truncate font-[family-name:var(--font-display)] text-[9px] leading-none tracking-tight text-foreground/85">
       {title}
     </span>
   );
@@ -371,7 +680,7 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
     return (
       <div className="relative flex h-full items-center justify-center py-[4%]">
         <div className="h-full w-[34%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/ex:-translate-y-1.5 group-hover/ex:rotate-[-3deg]">
-          <div className="flex h-full w-full flex-col gap-[5%] rounded-[16px] border-[3px] border-foreground/15 bg-card p-[7%]">
+          <div className="flex h-full w-full flex-col gap-[5%] rounded-[14px] border-[3px] border-foreground/15 bg-card p-[7%]">
             <span className="mx-auto h-[3px] w-1/4 shrink-0 rounded-full bg-foreground/25" />
             <div className="flex items-center gap-1.5">
               <Logo title={title} />
@@ -405,7 +714,7 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
           </div>
         </div>
 
-        <div className={`${panel} absolute right-[7%] top-[20%] flex w-[84px] items-center gap-1.5 px-2.5 py-1.5 animate-float-subtle`}>
+        <div className={`${panel} absolute right-[7%] top-[20%] flex w-[80px] items-center gap-1.5 px-2 py-1.5 animate-float-subtle`}>
           <span className="h-[8px] w-[8px] shrink-0 rounded-full" style={{ background: ACCENT }} />
           <span className="flex flex-1 flex-col gap-[3px]">
             <span className="h-[3px] w-full rounded-full bg-foreground/35" />
@@ -414,10 +723,10 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
         </div>
 
         <div
-          className={`${panel} absolute bottom-[20%] left-[7%] flex items-center gap-1.5 px-2.5 py-1.5 animate-float-subtle`}
+          className={`${panel} absolute bottom-[20%] left-[7%] flex items-center gap-1.5 px-2 py-1.5 animate-float-subtle`}
           style={{ animationDelay: "0.8s" }}
         >
-          <span className="h-[3px] w-[32px] rounded-full" style={{ background: ACCENT_2 }} />
+          <span className="h-[3px] w-[30px] rounded-full" style={{ background: ACCENT_2 }} />
           <span className="h-[8px] w-[8px] rounded-full bg-foreground/15" />
         </div>
       </div>
@@ -445,20 +754,20 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
             <div className={`${line} mt-1 w-[80%]`} />
             <div className="mt-1.5 flex gap-1.5">
               <div
-                className="h-[11px] w-[42px] rounded-full transition-transform duration-300 group-hover/ex:translate-x-1"
+                className="h-[11px] w-[40px] rounded-full transition-transform duration-300 group-hover/ex:translate-x-1"
                 style={{ background: ACCENT }}
               />
               <div className="h-[11px] w-[34px] rounded-full border border-foreground/20" />
             </div>
           </div>
           <div
-            className="relative aspect-square w-[36%] overflow-hidden rounded-xl flex items-center justify-center"
+            className="relative aspect-square w-[36%] overflow-hidden rounded-lg flex items-center justify-center"
             style={{
               background: `linear-gradient(135deg, color-mix(in oklab, ${ACCENT} 22%, transparent), color-mix(in oklab, ${ACCENT_2} 22%, transparent))`,
             }}
           >
             <span
-              className="h-7 w-7 rounded-full animate-float-subtle"
+              className="h-6 w-6 rounded-full animate-float-subtle"
               style={{ background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})` }}
             />
           </div>

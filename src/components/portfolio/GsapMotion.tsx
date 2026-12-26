@@ -189,7 +189,7 @@ export function GsapMotion() {
           });
         });
 
-        /* ── 5b. PROJECTS (Header + 3D Fan-In Exhibit Cards) ─── */
+        /* ── 5b. PROJECTS HEADER (Cards driven by ExhibitTrack scroll stage) ── */
         gsap.from("[data-gsap='projects-header']", {
           x: -sideSoft,
           opacity: 0,
@@ -198,71 +198,6 @@ export function GsapMotion() {
           scrollTrigger: st("#work"),
           ...clear,
         });
-        const workGrid = document.querySelector("[data-gsap='projects-grid']");
-        if (workGrid) {
-          const cards = workGrid.querySelectorAll("[data-gsap='exhibit-card']");
-          const projTl = gsap.timeline({
-            scrollTrigger: st(workGrid, "top 88%"),
-          });
-          projTl.from(cards, {
-            x: (i: number) => (i % 2 === 0 ? -side * 1.15 : side * 1.15),
-            y: isDesktop ? 42 : 28,
-            rotateY: isDesktop ? (i: number) => (i % 2 === 0 ? 18 : -18) : 0,
-            rotateZ: (i: number) => (i % 2 === 0 ? (isDesktop ? -2.8 : -1.2) : isDesktop ? 2.8 : 1.2),
-            scale: isDesktop ? 0.92 : 0.96,
-            opacity: 0,
-            duration: 0.85,
-            stagger: 0.14,
-            ease: "power4.out",
-            ...clear,
-          });
-          projTl.from(
-            workGrid.querySelectorAll("[data-gsap='exhibit-wire']"),
-            {
-              scale: 0.92,
-              y: 14,
-              duration: 0.6,
-              stagger: 0.12,
-              ease: "power3.out",
-              ...clear,
-            },
-            "<0.12"
-          );
-          projTl.from(
-            workGrid.querySelectorAll("[data-gsap='exhibit-body']"),
-            {
-              y: 14,
-              duration: 0.55,
-              stagger: 0.1,
-              ease: "power3.out",
-              ...clear,
-            },
-            "<0.08"
-          );
-          projTl.from(
-            workGrid.querySelectorAll("[data-gsap='exhibit-tech'] li"),
-            {
-              y: 10,
-              scale: 0.9,
-              duration: 0.4,
-              stagger: 0.035,
-              ease: "back.out(1.6)",
-              ...clear,
-            },
-            "<0.08"
-          );
-          projTl.from(
-            workGrid.querySelectorAll("[data-gsap='exhibit-actions']"),
-            {
-              y: 12,
-              duration: 0.48,
-              stagger: 0.1,
-              ease: "power2.out",
-              ...clear,
-            },
-            "<0.06"
-          );
-        }
 
         /* ── 6. CERTIFICATION (Left) ↔ MINDSET (Right) ───────── */
         gsap.from("[data-gsap='cert-card']", {
