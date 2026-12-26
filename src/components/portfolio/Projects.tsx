@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowUpRight, Github } from "lucide-react";
 import { Card, SectionHeading } from "./Reveal";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -14,83 +15,155 @@ export function Projects() {
   const { project } = data;
   const items = project.items || [];
 
+  const gridCols =
+    items.length === 1
+      ? "grid-cols-1 max-w-2xl mx-auto"
+      : items.length === 2
+        ? "grid-cols-1 md:grid-cols-2"
+        : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+
   return (
-    <section id="work" className="cv-auto mt-4 sm:mt-5 scroll-mt-28">
+    <section id="work" className="mt-4 sm:mt-5 scroll-mt-28">
       <div data-gsap="projects-header">
-        <Card className="p-4 sm:p-8 xl:p-12 rounded-2xl sm:rounded-3xl">
+        <Card className="p-4 sm:p-8 xl:p-10 rounded-2xl sm:rounded-3xl">
           <SectionHeading
             kicker={project.kicker}
             aside={
               <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                {String(items.length).padStart(2, "0")}{" "}
+                <span style={{ color: ACCENT }}>{String(items.length).padStart(2, "0")}</span>{" "}
                 {items.length === 1 ? "Exhibit" : "Exhibits"}
               </p>
             }
           >
             {project.heading}
           </SectionHeading>
-
-          {items.length > 0 && (
-            <div className="mt-6 sm:mt-8 grid gap-4 sm:gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch">
-              {items.map((item, i) => (
-                <div key={item.id || i} data-gsap="exhibit-card" className="h-full">
-                  <Exhibit item={item} index={i} />
-                </div>
-              ))}
-            </div>
-          )}
         </Card>
       </div>
+
+      {items.length > 0 && (
+        <div
+          data-gsap="projects-grid"
+          className={`mt-4 sm:mt-5 grid gap-4 sm:gap-5 items-stretch [perspective:1400px] ${gridCols}`}
+        >
+          {items.map((item, i) => (
+            <div
+              key={item.id || i}
+              data-gsap="exhibit-card"
+              className="h-full [transform-style:preserve-3d]"
+            >
+              <Exhibit item={item} index={i} />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
-/* ───────── Exhibit card ───────── */
+/* ───────── Exhibit card (3D mouse tilt + accent spotlight, zero shadow/blur) ───────── */
 
 function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
   const number = String(index + 1).padStart(2, "0");
   const visual =
     item.visual && item.visual !== "auto" ? item.visual : VISUALS[index % VISUALS.length];
 
+  const cardRef = useRef<HTMLElement | null>(null);
+  const spotRef = useRef<HTMLSpanElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const handlePointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rx = (0.5 - py) * 7;
+      const ry = (px - 0.5) * 9;
+      el.style.transition = "transform 120ms ease-out, border-color 220ms ease";
+      el.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+      if (spotRef.current) {
+        spotRef.current.style.background = `radial-gradient(420px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, color-mix(in oklab, var(--accent-a) 13%, transparent), transparent 62%)`;
+      }
+    });
+  };
+
+  const handlePointerLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.transition = "transform 480ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease";
+    el.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+  };
+
   return (
     <article
-      className="group/ex relative flex h-full flex-col rounded-2xl sm:rounded-3xl border border-border bg-secondary/40 p-4 sm:p-6 text-card-foreground transition-transform duration-300 md:hover:-translate-y-1.5"
-      style={{ "--accent": ACCENT } as React.CSSProperties}
+      ref={cardRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="group/ex relative flex h-full flex-col overflow-hidden rounded-[24px] sm:rounded-[30px] border border-border bg-card p-5 sm:p-7 xl:p-8 text-card-foreground hover:border-[var(--accent)]"
+      style={{ "--accent": ACCENT, willChange: "transform" } as React.CSSProperties}
     >
+      {/* Top accent sweep bar on hover */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-[var(--accent)] opacity-0 transition-opacity duration-300 group-hover/ex:opacity-100"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--accent)] opacity-0 transition-opacity duration-300 group-hover/ex:opacity-[0.04]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/ex:scale-x-100"
+        style={{ background: `linear-gradient(90deg, ${ACCENT}, ${ACCENT_2})` }}
       />
 
-      <header className="flex items-center justify-between gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
-        <span className="text-muted-foreground">Exhibit {number}</span>
-        <span className="truncate text-right">{item.subtitle}</span>
+      {/* Mouse-following soft accent tint (zero blur filter, zero shadow) */}
+      <span
+        ref={spotRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover/ex:opacity-100"
+        style={{
+          background:
+            "radial-gradient(420px circle at 50% 0%, color-mix(in oklab, var(--accent-a) 11%, transparent), transparent 62%)",
+        }}
+      />
+
+      <header className="relative z-10 flex items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
+        <span className="inline-flex items-center gap-2 text-muted-foreground">
+          <span
+            className="h-1.5 w-1.5 rounded-full transition-transform duration-300 group-hover/ex:scale-125"
+            style={{ background: ACCENT }}
+            aria-hidden="true"
+          />
+          Exhibit {number}
+        </span>
+        <span className="truncate text-right text-foreground/85">{item.subtitle}</span>
       </header>
 
-      <div className="mt-3 sm:mt-4 aspect-[16/10] overflow-hidden rounded-xl border border-border bg-card">
-        <Wireframe kind={visual} title={item.title} />
+      <div
+        data-gsap="exhibit-wire"
+        className="relative z-10 mt-4 sm:mt-5 aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-secondary/45 transition-colors duration-300 group-hover/ex:border-foreground/20"
+      >
+        <div className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/ex:scale-[1.035]">
+          <Wireframe kind={visual} title={item.title} />
+        </div>
       </div>
 
-      <h3 className="mt-4 sm:mt-5 font-[family-name:var(--font-display)] text-2xl sm:text-[1.75rem] leading-[1.05] tracking-tight [text-wrap:balance]">
-        {item.title}
-      </h3>
+      <div data-gsap="exhibit-body" className="relative z-10">
+        <h3 className="mt-5 sm:mt-6 font-[family-name:var(--font-display)] text-2xl sm:text-[2rem] leading-[1.05] tracking-tight [text-wrap:balance] transition-colors duration-200 group-hover/ex:text-[var(--accent)]">
+          {item.title}
+        </h3>
 
-      {item.description && (
-        <p className="mt-2.5 line-clamp-4 text-[13px] sm:text-sm leading-relaxed text-muted-foreground">
-          {item.description}
-        </p>
-      )}
+        {item.description && (
+          <p className="mt-2.5 line-clamp-4 sm:line-clamp-5 whitespace-pre-line text-[13px] sm:text-sm leading-relaxed text-muted-foreground">
+            {item.description}
+          </p>
+        )}
+      </div>
 
       {item.tech.length > 0 && (
-        <ul className="mt-4 flex flex-wrap gap-1.5">
+        <ul data-gsap="exhibit-tech" className="relative z-10 mt-4 sm:mt-5 flex flex-wrap gap-1.5 sm:gap-2">
           {item.tech.map((t) => (
             <li
               key={t}
-              className="rounded-md border border-border bg-card px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 group-hover/ex:border-foreground/25"
+              className="rounded-lg border border-border bg-secondary/50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 group-hover/ex:border-foreground/25"
             >
               {t}
             </li>
@@ -98,18 +171,21 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
         </ul>
       )}
 
-      <div className="mt-auto pt-5">
+      <div data-gsap="exhibit-actions" className="relative z-10 mt-auto pt-6">
         {(item.liveUrl || item.githubUrl) && (
-          <div className="mb-4 flex gap-2">
+          <div className="mb-4 flex gap-2.5">
             {item.liveUrl && (
               <a
                 href={item.liveUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="group/btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary-foreground transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
+                className="group/btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
               >
                 Live site
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true" />
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                  aria-hidden="true"
+                />
               </a>
             )}
             {item.githubUrl && (
@@ -117,7 +193,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
                 href={item.githubUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-secondary active:scale-95"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-border bg-secondary/40 px-4 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-secondary active:scale-95"
               >
                 <Github className="h-3.5 w-3.5" aria-hidden="true" />
                 Code
@@ -126,7 +202,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
           </div>
         )}
         {item.role && (
-          <div className="flex items-center justify-between gap-3 border-t border-border pt-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
+          <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
             <span className="text-muted-foreground">Role</span>
             <span className="truncate text-right">{item.role}</span>
           </div>
@@ -145,7 +221,7 @@ const muted = (pct: number) => `color-mix(in oklab, var(--foreground) ${pct}%, t
 function Logo({ title }: { title: string }) {
   return (
     <span
-      className="grid h-[15px] w-[15px] shrink-0 place-items-center rounded-[4px] text-[8px] font-bold leading-none text-white"
+      className="grid h-[16px] w-[16px] shrink-0 place-items-center rounded-[4px] text-[8px] font-bold leading-none text-white"
       style={{ background: ACCENT }}
     >
       {title.trim().charAt(0).toUpperCase() || "•"}
@@ -155,7 +231,7 @@ function Logo({ title }: { title: string }) {
 
 function AppTitle({ title }: { title: string }) {
   return (
-    <span className="truncate font-[family-name:var(--font-display)] text-[9px] leading-none tracking-tight text-foreground/80">
+    <span className="truncate font-[family-name:var(--font-display)] text-[10px] leading-none tracking-tight text-foreground/85">
       {title}
     </span>
   );
@@ -294,8 +370,8 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
   if (kind === "mobile") {
     return (
       <div className="relative flex h-full items-center justify-center py-[4%]">
-        <div className="h-full w-[32%] transition-transform duration-300 group-hover/ex:-translate-y-1 group-hover/ex:rotate-[-2deg]">
-          <div className="flex h-full w-full flex-col gap-[5%] rounded-[14px] border-[3px] border-foreground/15 bg-card p-[7%]">
+        <div className="h-full w-[34%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/ex:-translate-y-1.5 group-hover/ex:rotate-[-3deg]">
+          <div className="flex h-full w-full flex-col gap-[5%] rounded-[16px] border-[3px] border-foreground/15 bg-card p-[7%]">
             <span className="mx-auto h-[3px] w-1/4 shrink-0 rounded-full bg-foreground/25" />
             <div className="flex items-center gap-1.5">
               <Logo title={title} />
@@ -305,7 +381,7 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
               className="h-[24%] shrink-0 rounded-md"
               style={{
                 background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})`,
-                opacity: 0.85,
+                opacity: 0.9,
               }}
             />
             {[0, 1].map((i) => (
@@ -329,7 +405,7 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
           </div>
         </div>
 
-        <div className={`${panel} absolute right-[8%] top-[22%] flex w-[78px] items-center gap-1.5 px-2 py-1.5 animate-float-subtle`}>
+        <div className={`${panel} absolute right-[7%] top-[20%] flex w-[84px] items-center gap-1.5 px-2.5 py-1.5 animate-float-subtle`}>
           <span className="h-[8px] w-[8px] shrink-0 rounded-full" style={{ background: ACCENT }} />
           <span className="flex flex-1 flex-col gap-[3px]">
             <span className="h-[3px] w-full rounded-full bg-foreground/35" />
@@ -338,10 +414,10 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
         </div>
 
         <div
-          className={`${panel} absolute bottom-[22%] left-[9%] flex items-center gap-1.5 px-2 py-1.5 animate-float-subtle`}
+          className={`${panel} absolute bottom-[20%] left-[7%] flex items-center gap-1.5 px-2.5 py-1.5 animate-float-subtle`}
           style={{ animationDelay: "0.8s" }}
         >
-          <span className="h-[3px] w-[30px] rounded-full" style={{ background: ACCENT_2 }} />
+          <span className="h-[3px] w-[32px] rounded-full" style={{ background: ACCENT_2 }} />
           <span className="h-[8px] w-[8px] rounded-full bg-foreground/15" />
         </div>
       </div>
@@ -369,20 +445,20 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
             <div className={`${line} mt-1 w-[80%]`} />
             <div className="mt-1.5 flex gap-1.5">
               <div
-                className="h-[11px] w-[40px] rounded-full transition-transform duration-300 group-hover/ex:translate-x-1"
+                className="h-[11px] w-[42px] rounded-full transition-transform duration-300 group-hover/ex:translate-x-1"
                 style={{ background: ACCENT }}
               />
               <div className="h-[11px] w-[34px] rounded-full border border-foreground/20" />
             </div>
           </div>
           <div
-            className="relative aspect-square w-[36%] overflow-hidden rounded-lg flex items-center justify-center"
+            className="relative aspect-square w-[36%] overflow-hidden rounded-xl flex items-center justify-center"
             style={{
               background: `linear-gradient(135deg, color-mix(in oklab, ${ACCENT} 22%, transparent), color-mix(in oklab, ${ACCENT_2} 22%, transparent))`,
             }}
           >
             <span
-              className="h-6 w-6 rounded-full animate-float-subtle"
+              className="h-7 w-7 rounded-full animate-float-subtle"
               style={{ background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})` }}
             />
           </div>
