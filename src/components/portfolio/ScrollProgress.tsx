@@ -104,7 +104,7 @@ export function ScrollProgress() {
           tabIndex={showScrollTop ? 0 : -1}
           title="Scroll to top"
           aria-label="Scroll back to top"
-          className="group relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-border/80 bg-card text-foreground shadow-[0_10px_28px_rgba(0,0,0,0.2)] transition-transform duration-150 hover:scale-105 active:scale-95 hover:border-primary/60 cursor-pointer"
+          className="group relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-border/80 bg-card text-foreground transition-transform duration-150 hover:scale-105 active:scale-95 hover:border-primary/60 cursor-pointer"
         >
           <svg className="absolute inset-0 -rotate-90 h-full w-full p-1" viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r={radius} className="stroke-muted" strokeWidth="2.5" fill="transparent" />
@@ -124,7 +124,7 @@ export function ScrollProgress() {
           <ArrowUp className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-primary transition-transform duration-150 group-hover:-translate-y-0.5" aria-hidden="true" />
           <span
             ref={percentRef}
-            className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-md bg-card px-2 py-0.5 text-[10px] font-mono font-bold text-foreground opacity-0 shadow-xs transition-opacity duration-150 group-hover:opacity-100 border border-border/70"
+            className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-md bg-card px-2 py-0.5 text-[10px] font-mono font-bold text-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 border border-border/70"
           >
             0%
           </span>

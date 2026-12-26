@@ -53,7 +53,7 @@ export function TechCodeModal({ selectedTech, onClose }: TechCodeModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 bg-background/80 transition-opacity"
         />
 
         {/* Clean, Compact Modal Box */}
@@ -62,7 +62,7 @@ export function TechCodeModal({ selectedTech, onClose }: TechCodeModalProps) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-full max-w-[480px] sm:max-w-[520px] max-h-[92vh] flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card shadow-2xl"
+          className="relative z-10 w-full max-w-[480px] sm:max-w-[520px] max-h-[92vh] flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card"
         >
           {/* Top Bar: Clean File Name + Actions */}
           <div className="flex shrink-0 items-center justify-between border-b border-border bg-secondary/40 px-3 py-2 sm:px-4 sm:py-3">
@@ -75,7 +75,7 @@ export function TechCodeModal({ selectedTech, onClose }: TechCodeModalProps) {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-secondary cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold text-foreground transition-colors hover:bg-secondary cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -116,7 +116,7 @@ export function TechCodeModal({ selectedTech, onClose }: TechCodeModalProps) {
                   onClick={() => setCurrentKey(key)}
                   className={`shrink-0 flex-1 sm:flex-none text-center rounded-lg sm:rounded-xl px-1 py-1 sm:px-2.5 sm:py-1 text-[9.5px] xs:text-[10px] sm:text-xs font-bold tracking-tight transition-all duration-200 cursor-pointer ${
                     isCurrent
-                      ? "bg-primary text-primary-foreground shadow-xs"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   }`}
                 >
@@ -157,7 +157,7 @@ export function TechCodeModal({ selectedTech, onClose }: TechCodeModalProps) {
               </span>
             </div>
 
-            <div className="rounded-xl border border-border bg-card px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-xs font-mono text-[10.5px] xs:text-[11px] sm:text-xs flex items-start gap-2">
+            <div className="rounded-xl border border-border bg-card px-2.5 py-1.5 sm:px-3.5 sm:py-2 font-mono text-[10.5px] xs:text-[11px] sm:text-xs flex items-start gap-2">
               <ArrowRight className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
               <p className="font-semibold text-foreground tracking-tight break-words">
                 {activeSnippet.output}

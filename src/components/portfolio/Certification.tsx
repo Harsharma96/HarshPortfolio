@@ -15,14 +15,14 @@ export function Certification() {
         <Card hover className="group h-full p-4 sm:p-8 xl:p-12 rounded-2xl sm:rounded-3xl">
           <SectionHeading kicker={certification.kicker}>{certification.heading}</SectionHeading>
 
-          <div className="mt-4 sm:mt-7 rounded-xl sm:rounded-3xl border border-border bg-secondary/50 p-3.5 sm:p-6 transition-colors duration-300 group-hover:border-primary/50 relative overflow-hidden shadow-xs">
+          <div className="mt-4 sm:mt-7 rounded-xl sm:rounded-3xl border border-border bg-secondary/50 p-3.5 sm:p-6 transition-colors duration-300 group-hover:border-primary/50 relative overflow-hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-gradient-to-br from-primary/10 via-transparent to-sky-400/10"
             />
 
             <div className="relative z-10 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:gap-4">
-              <span className="animate-float-subtle grid h-10 w-10 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-xl sm:rounded-2xl bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12">
+              <span className="animate-float-subtle grid h-10 w-10 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-xl sm:rounded-2xl bg-primary text-primary-foreground transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12">
                 <Award className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -40,7 +40,7 @@ export function Certification() {
                 <li
                   key={t}
                   data-gsap="cert-topic"
-                  className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] sm:text-xs font-semibold text-muted-foreground shadow-xs transition-colors duration-200 hover:text-primary-foreground hover:bg-primary hover:border-primary/50"
+                  className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] sm:text-xs font-semibold text-muted-foreground transition-colors duration-200 hover:text-primary-foreground hover:bg-primary hover:border-primary/50"
                 >
                   {t}
                 </li>
@@ -53,7 +53,7 @@ export function Certification() {
       {/* 2. Developer Mindset Card with GPU-composited rotating border beam */}
       <div data-gsap="mindset-card">
         <div className="border-beam-ring group relative h-full w-full rounded-2xl sm:rounded-3xl p-[1.5px] select-none">
-          <div className="animate-float-subtle relative z-10 flex h-full flex-col justify-center overflow-hidden rounded-[calc(1rem-1px)] sm:rounded-[calc(1.5rem-1px)] border border-white/10 bg-[#090a0f] p-4 sm:p-8 xl:p-12 text-white shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-colors duration-300 hover:border-white/30">
+          <div className="animate-float-subtle relative z-10 flex h-full flex-col justify-center overflow-hidden rounded-[calc(1rem-1px)] sm:rounded-[calc(1.5rem-1px)] border border-white/10 bg-[#090a0f] p-4 sm:p-8 xl:p-12 text-white transition-colors duration-300 hover:border-white/30">
             {/* Soft radial aurora glows (zero expensive CSS blur filter) */}
             <div
               aria-hidden="true"

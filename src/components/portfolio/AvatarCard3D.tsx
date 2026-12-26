@@ -97,12 +97,12 @@ export function AvatarCard3D({ imgSrc, cutoutSrc, onError }: AvatarCard3DProps) 
     >
       <div
         ref={cardRef}
-        className={`relative z-10 h-full w-full rounded-[24px] sm:rounded-[34px] xl:rounded-[40px] overflow-hidden border bg-[#262b2c] transition-[transform,border-color,box-shadow] duration-300 ease-out ${
+        className={`relative z-10 h-full w-full rounded-[24px] sm:rounded-[34px] xl:rounded-[40px] overflow-hidden border bg-[#262b2c] transition-[transform,border-color] duration-300 ease-out ${
           !isHovered ? "animate-float-card" : ""
         } ${
           isHovered
-            ? "border-white/35 shadow-[0_25px_60px_rgba(0,0,0,0.45)]"
-            : "border-white/10 shadow-[0_18px_46px_rgba(0,0,0,0.45)]"
+            ? "border-white/35"
+            : "border-white/10"
         }`}
       >
         <div

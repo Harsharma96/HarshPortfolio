@@ -80,7 +80,7 @@ export function Hero() {
                 </h1>
 
                 <div className="mt-1 sm:mt-3.5">
-                  <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-secondary/80 border border-border/80 text-[9px] xs:text-[10px] sm:text-xs xl:text-sm font-mono font-bold uppercase tracking-[0.14em] sm:tracking-[0.24em] text-foreground shadow-2xs">
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-secondary/80 border border-border/80 text-[9px] xs:text-[10px] sm:text-xs xl:text-sm font-mono font-bold uppercase tracking-[0.14em] sm:tracking-[0.24em] text-foreground">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
                     {hero.role}
                   </span>
@@ -99,7 +99,7 @@ export function Hero() {
                 <a
                   href="#work"
                   data-gsap="magnetic"
-                  className="group relative inline-flex items-center justify-center gap-1 sm:gap-2 overflow-hidden rounded-full bg-primary px-2.5 py-1.5 xs:px-3.5 xs:py-2 sm:px-6 sm:py-3.5 xl:px-8 xl:py-4 text-[10px] xs:text-xs xl:text-sm font-bold uppercase tracking-wider sm:tracking-[0.18em] text-primary-foreground shadow-md transition-transform duration-200 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 w-full sm:w-auto"
+                  className="group relative inline-flex items-center justify-center gap-1 sm:gap-2 overflow-hidden rounded-full bg-primary px-2.5 py-1.5 xs:px-3.5 xs:py-2 sm:px-6 sm:py-3.5 xl:px-8 xl:py-4 text-[10px] xs:text-xs xl:text-sm font-bold uppercase tracking-wider sm:tracking-[0.18em] text-primary-foreground transition-transform duration-200 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 w-full sm:w-auto"
                 >
                   <span className="relative z-10 flex items-center gap-1 sm:gap-2">
                     Work
@@ -148,10 +148,10 @@ export function Hero() {
                         aria-haspopup="dialog"
                         aria-label={`View ${s.label} code snippet and output`}
                         title={`Click to view ${s.label} code snippet & output`}
-                        className="group flex w-full flex-col gap-1.5 sm:gap-2 rounded-xl sm:rounded-2xl border border-border bg-secondary/60 p-2.5 sm:p-3 xl:p-4 text-left transition-transform duration-200 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 hover:border-primary/50 cursor-pointer shadow-xs relative overflow-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                        className="group flex w-full flex-col gap-1.5 sm:gap-2 rounded-xl sm:rounded-2xl border border-border bg-secondary/60 p-2.5 sm:p-3 xl:p-4 text-left transition-transform duration-200 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 hover:border-primary/50 cursor-pointer relative overflow-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <div className="flex items-center justify-between w-full">
-                          <span className="grid h-6 w-6 xs:h-7 xs:w-7 xl:h-8 xl:w-8 place-items-center rounded-lg sm:rounded-xl bg-card border border-border/80 text-foreground transition-transform duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary group-hover:scale-110 group-hover:rotate-12 shadow-xs">
+                          <span className="grid h-6 w-6 xs:h-7 xs:w-7 xl:h-8 xl:w-8 place-items-center rounded-lg sm:rounded-xl bg-card border border-border/80 text-foreground transition-transform duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary group-hover:scale-110 group-hover:rotate-12">
                             <IconComponent
                               className="h-3 w-3 sm:h-3.5 sm:w-3.5 xl:h-4 xl:w-4 shrink-0"
                               aria-hidden="true"

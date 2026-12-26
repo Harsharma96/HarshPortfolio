@@ -301,7 +301,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
 
   return (
     <article
-      className="group/ex relative flex h-full flex-col rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-6 text-card-foreground shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-300 md:hover:-translate-y-1.5 md:hover:shadow-[var(--shadow-lift)]"
+      className="group/ex relative flex h-full flex-col rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-6 text-card-foreground transition-[transform] duration-300 md:hover:-translate-y-1.5"
       style={{ "--accent": ACCENT } as React.CSSProperties}
     >
       <span
@@ -387,7 +387,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
 
 const line = "h-[3px] rounded-full bg-foreground/15";
 const panel =
-  "rounded-lg border border-foreground/[0.07] bg-card shadow-[0_1px_3px_rgba(0,0,0,0.06)]";
+  "rounded-lg border border-foreground/[0.07] bg-card";
 const muted = (pct: number) => `color-mix(in oklab, var(--foreground) ${pct}%, transparent)`;
 
 function Logo({ title }: { title: string }) {
@@ -543,7 +543,7 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
     return (
       <div className="relative flex h-full items-center justify-center py-[4%]">
         <div className="h-full w-[32%] transition-transform duration-300 group-hover/ex:-translate-y-1 group-hover/ex:rotate-[-2deg]">
-          <div className="flex h-full w-full flex-col gap-[5%] rounded-[14px] border-[3px] border-foreground/15 bg-card p-[7%] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.2)]">
+          <div className="flex h-full w-full flex-col gap-[5%] rounded-[14px] border-[3px] border-foreground/15 bg-card p-[7%]">
             <span className="mx-auto h-[3px] w-1/4 shrink-0 rounded-full bg-foreground/25" />
             <div className="flex items-center gap-1.5">
               <Logo title={title} />
@@ -631,7 +631,7 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
             }}
           >
             <span
-              className="h-6 w-6 rounded-full animate-float-subtle shadow-sm"
+              className="h-6 w-6 rounded-full animate-float-subtle"
               style={{ background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})` }}
             />
           </div>

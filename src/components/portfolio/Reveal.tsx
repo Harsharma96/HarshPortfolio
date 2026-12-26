@@ -75,13 +75,13 @@ export function Card({
     <div
       className={`group/card relative rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border transition-colors duration-200 ease-out ${
         isDark
-          ? "border-white/10 bg-[#090a0f] text-white shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
-          : "bg-card border-border shadow-[var(--shadow-card)] text-card-foreground"
+          ? "border-white/10 bg-[#090a0f] text-white"
+          : "bg-card border-border text-card-foreground"
       } ${
         hover
           ? isDark
-            ? "md:hover:border-white/30 md:hover:shadow-[0_24px_50px_rgba(0,0,0,0.5)] md:hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-200"
-            : "md:hover:border-primary/50 md:hover:shadow-[var(--shadow-lift)] md:hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-200"
+            ? "md:hover:border-white/30 md:hover:-translate-y-1 transition-[transform,border-color] duration-200"
+            : "md:hover:border-primary/50 md:hover:-translate-y-1 transition-[transform,border-color] duration-200"
           : ""
       } ${className}`}
     >
@@ -100,7 +100,7 @@ export function Card({
 
 export function Label({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground shadow-xs transition-colors duration-200 hover:border-primary/40 hover:text-foreground">
+    <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground transition-colors duration-200 hover:border-primary/40 hover:text-foreground">
       <span className="h-1.5 w-1.5 rounded-full bg-primary/80" aria-hidden="true" />
       {children}
     </span>

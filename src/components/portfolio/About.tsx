@@ -33,7 +33,7 @@ export function About() {
                   >
                     <div className="flex items-center gap-3.5 sm:block">
                       <span
-                        className="animate-float-subtle grid h-9 w-9 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl border border-border/80 bg-card text-foreground transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-hover:rotate-12 shadow-xs"
+                        className="animate-float-subtle grid h-9 w-9 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl border border-border/80 bg-card text-foreground transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-hover:rotate-12"
                         style={{ animationDelay: `${i * 0.4}s` }}
                       >
                         <IconComponent className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />

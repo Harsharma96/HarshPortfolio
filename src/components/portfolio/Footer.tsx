@@ -60,7 +60,7 @@ export function Footer() {
                 <a
                   key={item.label}
                   href={item.href}
-                  className="inline-flex items-center rounded-full border border-border/80 bg-card px-3 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground shadow-2xs transition-colors duration-200 hover:border-foreground/40 hover:bg-secondary hover:text-foreground"
+                  className="inline-flex items-center rounded-full border border-border/80 bg-card px-3 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors duration-200 hover:border-foreground/40 hover:bg-secondary hover:text-foreground"
                 >
                   {item.label}
                 </a>

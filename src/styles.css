@@ -100,8 +100,8 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
-  --shadow-card: 0 18px 40px -24px oklch(0.2 0.01 250 / 0.45);
-  --shadow-lift: 0 28px 60px -28px oklch(0.2 0.01 250 / 0.55);
+  --shadow-card: none;
+  --shadow-lift: none;
 }
 
 

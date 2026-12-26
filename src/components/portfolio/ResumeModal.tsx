@@ -53,7 +53,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+          className="fixed inset-0 bg-black/80 transition-opacity"
         />
 
         {/* Modal Window */}
@@ -62,7 +62,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 my-auto flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card text-card-foreground shadow-2xl"
+          className="relative z-10 my-auto flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card text-card-foreground"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header Bar: Clean single-row layout on all screen sizes */}
@@ -88,7 +88,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-xs hover:bg-secondary transition-colors cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary transition-colors cursor-pointer"
                 title="Print resume"
               >
                 <Printer className="h-3.5 w-3.5" />
@@ -99,7 +99,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                 href="/Harsh_Resume.pdf"
                 download="Harsh_Resume.pdf"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-primary px-2.5 py-1 sm:px-4 sm:py-1.5 text-[10px] xs:text-[11px] sm:text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-xs transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-primary px-2.5 py-1 sm:px-4 sm:py-1.5 text-[10px] xs:text-[11px] sm:text-xs font-bold uppercase tracking-wider text-primary-foreground transition-transform hover:scale-105 active:scale-95 cursor-pointer"
                 title="Download Official 1-Page Resume PDF"
               >
                 {downloadSuccess ? (
@@ -129,7 +129,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
 
           {/* Modal Content: Full Official 1-Page CV with perfect mobile padding */}
           <div className="flex-1 overflow-y-auto p-2.5 xs:p-3 sm:p-6 md:p-8 [scrollbar-width:thin] scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-            <div className="mx-auto max-w-3xl rounded-xl sm:rounded-2xl border border-border bg-card p-3.5 xs:p-4.5 sm:p-8 md:p-10 shadow-sm space-y-3.5 sm:space-y-5 font-sans">
+            <div className="mx-auto max-w-3xl rounded-xl sm:rounded-2xl border border-border bg-card p-3.5 xs:p-4.5 sm:p-8 md:p-10 space-y-3.5 sm:space-y-5 font-sans">
               
               {/* Header */}
               <div className="text-center pb-2.5 sm:pb-3 border-b-2 border-[#1F3864]">
@@ -333,7 +333,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                   href="/Harsh_Resume.pdf"
                   download="Harsh_Resume.pdf"
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-md transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary-foreground transition-transform hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download Full Resume (1 Page A4)
