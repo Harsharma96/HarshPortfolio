@@ -30,8 +30,12 @@ export function InteractiveJaalBackground() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // Respect reduced motion preference
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Respect reduced motion preference and skip heavy physics canvas on mobile/touch devices
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
+      window.innerWidth < 768
+    ) {
       return;
     }
 

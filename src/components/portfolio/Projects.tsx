@@ -51,19 +51,18 @@ function ProjectCard({ item, index }: { item: ProjectItem; index: number }) {
         <div style={{ perspective: 1000 }} className="relative w-full">
           <div
             ref={cardRef}
-            onMouseEnter={(e) => {
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "mouse") return;
               rectRef.current = e.currentTarget.getBoundingClientRect();
             }}
-            onMouseMove={(e) => applyTilt(e.clientX, e.clientY)}
-            onMouseLeave={resetTilt}
-            onTouchStart={(e) => {
-              rectRef.current = e.currentTarget.getBoundingClientRect();
-              if (e.touches[0]) applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse") return;
+              applyTilt(e.clientX, e.clientY);
             }}
-            onTouchMove={(e) => {
-              if (e.touches[0]) applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "mouse") return;
+              resetTilt();
             }}
-            onTouchEnd={resetTilt}
             className="group/img relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-secondary/80 h-[205px] xs:h-[235px] sm:h-[340px] lg:h-[420px] select-none shadow-md transition-[transform,box-shadow] duration-300 ease-out hover:shadow-[var(--shadow-lift)]"
           >
             {isFoodeatDefault ? (
@@ -188,7 +187,7 @@ function ProjectCard({ item, index }: { item: ProjectItem; index: number }) {
           </button>
 
           <div
-            className={`grid overflow-hidden transition-[grid-template-rows,opacity,margin] duration-500 ease-out ${
+            className={`grid overflow-hidden transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${
               open ? "mt-3 sm:mt-5 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
             }`}
           >

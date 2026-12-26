@@ -154,6 +154,13 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-mono);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
   }
 
   /* Sleek modern scrollbar */
@@ -191,16 +198,26 @@
 }
 
 .animate-float-subtle {
-  animation: portfolio-float 4s ease-in-out infinite;
+  animation: none;
 }
 
 .animate-float-card {
-  animation: portfolio-float-card 6s ease-in-out infinite;
+  animation: none;
 }
 
+@media (min-width: 768px) {
+  .animate-float-subtle {
+    animation: portfolio-float 4s ease-in-out infinite;
+  }
+
+  .animate-float-card {
+    animation: portfolio-float-card 6s ease-in-out infinite;
+  }
+}
+
+/* Keep layout/style containment without scrollbar jumping on mobile */
 .cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
+  contain: layout style;
 }
 
 @media (prefers-reduced-motion: reduce) {

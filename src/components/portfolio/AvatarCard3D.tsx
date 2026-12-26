@@ -80,21 +80,19 @@ export function AvatarCard3D({ imgSrc, cutoutSrc, onError }: AvatarCard3DProps) 
       ref={containerRef}
       className="group relative h-full w-full max-w-[380px] sm:max-w-none mx-auto min-h-[200px] xs:min-h-[230px] sm:min-h-[480px] lg:min-h-full rounded-[26px] sm:rounded-[36px] xl:rounded-[42px] p-1 sm:p-1.5 select-none"
       style={{ perspective: 1200 }}
-      onMouseEnter={() => {
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "mouse") return;
         if (containerRef.current) rectRef.current = containerRef.current.getBoundingClientRect();
         setIsHovered(true);
       }}
-      onMouseMove={(e) => applyTilt(e.clientX, e.clientY)}
-      onMouseLeave={resetTilt}
-      onTouchStart={(e) => {
-        if (containerRef.current) rectRef.current = containerRef.current.getBoundingClientRect();
-        setIsHovered(true);
-        if (e.touches[0]) applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        applyTilt(e.clientX, e.clientY);
       }}
-      onTouchMove={(e) => {
-        if (e.touches[0]) applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
+        resetTilt();
       }}
-      onTouchEnd={resetTilt}
     >
       <div
         aria-hidden="true"

@@ -35,19 +35,25 @@ export function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.01, rootMargin: "40px 0px" }
+      // Trigger slightly BEFORE entering viewport so mobile feels instant, never late
+      { threshold: 0.01, rootMargin: "140px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  // Cap stagger delay so cards never feel sluggish on fast mobile scrolls
+  const cappedDelay = Math.min(Math.round(delay * 600), 120);
+
   return (
     <div
       ref={ref}
-      style={delay > 0 ? { transitionDelay: `${Math.round(delay * 1000)}ms` } : undefined}
-      className={`transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+      style={cappedDelay > 0 && !visible ? { transitionDelay: `${cappedDelay}ms` } : undefined}
+      className={`transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        visible
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-2.5"
       } ${className}`}
     >
       {children}
@@ -71,21 +77,21 @@ export function Card({
 
   return (
     <div
-      className={`group/card relative rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border transition-colors duration-300 ease-out ${
+      className={`group/card relative rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border transition-colors duration-200 ease-out ${
         isDark
-          ? "border-white/10 bg-[#090a0f] text-white shadow-[0_20px_50px_rgba(0,0,0,0.4)]"
+          ? "border-white/10 bg-[#090a0f] text-white shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
           : "bg-card border-border shadow-[var(--shadow-card)] text-card-foreground"
       } ${
         hover
           ? isDark
-            ? "hover:border-white/30 hover:shadow-[0_28px_60px_rgba(0,0,0,0.6)] hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-300"
-            : "hover:border-primary/50 hover:shadow-[var(--shadow-lift)] hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-300"
+            ? "md:hover:border-white/30 md:hover:shadow-[0_24px_50px_rgba(0,0,0,0.5)] md:hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-200"
+            : "md:hover:border-primary/50 md:hover:shadow-[var(--shadow-lift)] md:hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-200"
           : ""
       } ${className}`}
     >
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] opacity-0 transition-opacity duration-500 ease-out group-hover/card:opacity-100 ${
+        className={`hidden md:block pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] opacity-0 transition-opacity duration-300 ease-out group-hover/card:opacity-100 ${
           isDark
             ? "bg-gradient-to-br from-white/10 via-primary/10 to-sky-400/10"
             : "bg-gradient-to-br from-primary/10 via-transparent to-sky-400/10"
