@@ -74,10 +74,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
           requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
         }
       ).requestIdleCallback(() => {
-        timerId = setTimeout(activate, 1800);
-      }, { timeout: 2500 });
+        timerId = setTimeout(activate, 4500);
+      }, { timeout: 5000 });
     } else {
-      timerId = setTimeout(activate, 2800);
+      timerId = setTimeout(activate, 5000);
     }
 
     return () => {
@@ -97,3 +97,4 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     </>
   );
 }
+

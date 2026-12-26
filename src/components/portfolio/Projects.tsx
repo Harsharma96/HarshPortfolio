@@ -360,8 +360,7 @@ function MobileStack({ items }: { items: ProjectItem[] }) {
       if (rafId === null) rafId = requestAnimationFrame(update);
     };
 
-    // Avoid forced reflow on initial mount tick
-    rafId = requestAnimationFrame(update);
+    // Only measure overlap when the user actually scrolls — zero forced layout on mount
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);

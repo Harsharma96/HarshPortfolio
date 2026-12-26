@@ -41,7 +41,7 @@ export function AmbientBackground() {
     window.addEventListener("mousemove", activateJaal, { passive: true, once: true });
     window.addEventListener("scroll", activateJaal, { passive: true, once: true });
     window.addEventListener("pointerdown", activateJaal, { passive: true, once: true });
-    timerId = setTimeout(activateJaal, 2200);
+    timerId = setTimeout(activateJaal, 4500);
 
     let rafId: number | null = null;
     let maxScroll = 0;
@@ -116,3 +116,4 @@ export function AmbientBackground() {
     </div>
   );
 }
+

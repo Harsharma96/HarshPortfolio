@@ -284,6 +284,7 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
   );
 
   const [hoveredDay, setHoveredDay] = useState<{ date: string; count: number } | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const githubScrollRef = useRef<HTMLDivElement>(null);
   const leetcodeScrollRef = useRef<HTMLDivElement>(null);
 
@@ -292,12 +293,18 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
     if (previewStats?.github) setGithub(previewStats.github);
   }, [previewStats]);
 
+  // Fetch live stats only when #activity approaches viewport — zero TBT/re-render on initial load
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
     const leetUser = activityConfig.leetcodeUsername || "Harsharma9675";
     const gitUser = activityConfig.githubUsername || "Harsharma96";
     const controller = new AbortController();
+    let started = false;
 
     const load = () => {
+      if (started) return;
+      started = true;
       fetch(
         `/api/activity?leetcode=${encodeURIComponent(leetUser)}&github=${encodeURIComponent(gitUser)}`,
         { signal: controller.signal }
@@ -314,14 +321,37 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
         });
     };
 
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(load, { timeout: 2000 });
+    const scrollHeatmapsRight = () => {
+      if (window.innerWidth >= 768) return;
+      requestAnimationFrame(() => {
+        if (githubScrollRef.current && githubScrollRef.current.scrollWidth > githubScrollRef.current.clientWidth) {
+          githubScrollRef.current.scrollLeft = githubScrollRef.current.scrollWidth;
+        }
+        if (leetcodeScrollRef.current && leetcodeScrollRef.current.scrollWidth > leetcodeScrollRef.current.clientWidth) {
+          leetcodeScrollRef.current.scrollLeft = leetcodeScrollRef.current.scrollWidth;
+        }
+      });
+    };
+
+    if (typeof IntersectionObserver !== "undefined") {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            load();
+            scrollHeatmapsRight();
+            io.disconnect();
+          }
+        },
+        { rootMargin: "320px 0px" }
+      );
+      io.observe(el);
       return () => {
-        window.cancelIdleCallback(id);
+        io.disconnect();
         controller.abort();
       };
     }
-    const timer = setTimeout(load, 800);
+
+    const timer = setTimeout(load, 2500);
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -355,12 +385,11 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
       countByDate.set(dateStr, (countByDate.get(dateStr) || 0) + Number(count));
     }
 
-    const today = new Date();
+    const nowMs = Date.now();
+    const DAY_MS = 86400000;
     const days: Array<{ date: string; count: number }> = [];
     for (let i = 259; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      const dateKey = d.toISOString().split("T")[0];
+      const dateKey = new Date(nowMs - i * DAY_MS).toISOString().slice(0, 10);
       days.push({
         date: dateKey,
         count: countByDate.get(dateKey) || 0,
@@ -374,19 +403,6 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
     return columns;
   }, [leetcode.submissionCalendar]);
 
-  useEffect(() => {
-    if (window.innerWidth >= 768) return;
-    const raf = requestAnimationFrame(() => {
-      if (githubScrollRef.current && githubScrollRef.current.scrollWidth > githubScrollRef.current.clientWidth) {
-        githubScrollRef.current.scrollLeft = githubScrollRef.current.scrollWidth;
-      }
-      if (leetcodeScrollRef.current && leetcodeScrollRef.current.scrollWidth > leetcodeScrollRef.current.clientWidth) {
-        leetcodeScrollRef.current.scrollLeft = leetcodeScrollRef.current.scrollWidth;
-      }
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [weeks.length, leetcodeWeeks.length]);
-
   const totalSolved = leetcode.totalSolved;
   const radius = 26;
   const circumference = 2 * Math.PI * radius;
@@ -399,7 +415,7 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
   const hardStroke = hardRatio * circumference;
 
   return (
-    <section id="activity" className="cv-auto scroll-mt-28 pt-12 sm:pt-20">
+    <section ref={sectionRef} id="activity" className="cv-auto scroll-mt-28 pt-12 sm:pt-20">
       <Reveal>
         <div className="flex flex-col gap-2">
           <div className="inline-flex items-center gap-2">
