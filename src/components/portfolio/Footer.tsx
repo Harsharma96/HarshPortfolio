@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ArrowUp } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
@@ -34,7 +34,6 @@ export function Footer() {
   ].filter(Boolean) as Array<{ label: string; href: string }>;
 
   const brandName = (hero.name || "Harsh").trim();
-  const letters = brandName.split("");
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -44,10 +43,10 @@ export function Footer() {
     <footer className="cv-auto mt-8 sm:mt-12 pb-6 sm:pb-10">
       <div
         data-gsap="footer-card"
-        className="overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-5 pt-7 pb-5 sm:px-9 sm:pt-12 sm:pb-7 lg:px-12 lg:pt-14"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-5 pt-7 pb-5 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"
       >
         {/* Top Row: Big Email + Arrow on Left, 3 Clean Columns on Right */}
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
           {/* Left: Say hello + huge email + circular accent arrow */}
           <div className="min-w-0">
             <p className="font-[family-name:var(--font-sans)] text-xs font-medium text-white/55">
@@ -131,14 +130,14 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Hairline Divider */}
-        <div className="mt-8 sm:mt-12 border-t border-white/12" aria-hidden="true" />
+        {/* Hairline Divider (tightened gap) */}
+        <div className="relative z-10 mt-6 sm:mt-8 border-t border-white/12" aria-hidden="true" />
 
-        {/* Monumental Interactive Wordmark — Tight editorial grotesk, mouse wave, ZERO clipping */}
-        <InteractiveWordmark name={brandName} letters={letters} />
+        {/* Cinematic Spotlight + 3D Parallax Wordmark (ZERO clipping, ZERO shadow, ZERO blur) */}
+        <CinematicWordmark name={brandName} />
 
         {/* Bottom Hairline Bar */}
-        <div className="border-t border-white/12 pt-4 sm:pt-5 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
+        <div className="relative z-10 border-t border-white/12 pt-3.5 sm:pt-4 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
           <p>
             © {new Date().getFullYear()} {brandName}. {hero.role || ".NET Developer"} Portfolio.
           </p>
@@ -161,192 +160,182 @@ export function Footer() {
   );
 }
 
-/* ───────── Monumental Interactive Mouse-Wave Wordmark (zero shadow, zero blur, zero clip) ───────── */
+/* ───────── Cinematic Dual-Layer Spotlight Wordmark ───────── */
 
-function InteractiveWordmark({ name, letters }: { name: string; letters: string[] }) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const charRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const dotRef = useRef<HTMLSpanElement>(null);
-  const barRef = useRef<HTMLSpanElement>(null);
+function CinematicWordmark({ name }: { name: string }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<HTMLDivElement>(null);
+  const revealRef = useRef<HTMLSpanElement>(null);
+  const lineRef = useRef<HTMLSpanElement>(null);
   const rafRef = useRef<number | null>(null);
-  const centersRef = useRef<number[]>([]);
-  const reducedRef = useRef(false);
-
-  const measureCenters = useCallback(() => {
-    centersRef.current = charRefs.current.map((el) => {
-      if (!el) return 0;
-      const r = el.getBoundingClientRect();
-      return r.left + r.width / 2;
-    });
-  }, []);
+  const targetRef = useRef({ x: 50, y: 50, active: false });
+  const currentRef = useRef({ x: 50, y: 50, rx: 0, ry: 0 });
+  const [hovering, setHovering] = useState(false);
+  const [flash, setFlash] = useState(false);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.addEventListener("resize", measureCenters, { passive: true });
     return () => {
-      window.removeEventListener("resize", measureCenters);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (flashTimer.current) clearTimeout(flashTimer.current);
     };
-  }, [measureCenters]);
-
-  const resetLetters = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    charRefs.current.forEach((el) => {
-      if (!el) return;
-      el.style.transition =
-        "transform 560ms cubic-bezier(0.22, 1, 0.36, 1), color 380ms ease";
-      el.style.transform = "translate3d(0, 0, 0) scale(1) rotateZ(0deg)";
-      el.style.color = "";
-    });
-    if (dotRef.current) {
-      dotRef.current.style.transition = "transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)";
-      dotRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
-    }
-    if (barRef.current) {
-      barRef.current.style.opacity = "0";
-      barRef.current.style.transform = "translate3d(0, 0, 0) scaleX(0.15)";
-    }
   }, []);
 
-  const handlePointerEnter = () => {
-    if (reducedRef.current) return;
-    measureCenters();
+  const step = () => {
+    const t = targetRef.current;
+    const c = currentRef.current;
+
+    const targetRx = t.active ? (0.5 - t.y / 100) * 11 : 0;
+    const targetRy = t.active ? (t.x / 100 - 0.5) * 12 : 0;
+
+    c.x += (t.x - c.x) * 0.14;
+    c.y += (t.y - c.y) * 0.14;
+    c.rx += (targetRx - c.rx) * 0.12;
+    c.ry += (targetRy - c.ry) * 0.12;
+
+    if (revealRef.current) {
+      const radius = t.active ? "230px" : "180px";
+      const mask = `radial-gradient(circle ${radius} at ${c.x.toFixed(1)}% ${c.y.toFixed(1)}%, #000 0%, #000 42%, transparent 100%)`;
+      revealRef.current.style.webkitMaskImage = mask;
+      revealRef.current.style.maskImage = mask;
+    }
+
+    if (tiltRef.current) {
+      tiltRef.current.style.transform = `perspective(1200px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg) translate3d(${((c.x - 50) * 0.14).toFixed(1)}px, ${((c.y - 50) * 0.08).toFixed(1)}px, 0)`;
+    }
+
+    if (lineRef.current) {
+      lineRef.current.style.transform = `translate3d(${((c.x - 50) * 0.72).toFixed(1)}%, 0, 0) scaleX(${t.active ? 0.42 : 0.16})`;
+      lineRef.current.style.opacity = t.active ? "1" : "0.28";
+    }
+
+    const done =
+      !t.active &&
+      Math.abs(c.rx) < 0.05 &&
+      Math.abs(c.ry) < 0.05 &&
+      Math.abs(t.x - c.x) < 0.15 &&
+      Math.abs(t.y - c.y) < 0.15;
+
+    if (done) {
+      rafRef.current = null;
+      return;
+    }
+    rafRef.current = requestAnimationFrame(step);
+  };
+
+  const kick = () => {
+    if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(step);
+    }
   };
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (reducedRef.current || e.pointerType !== "mouse") return;
-    if (!centersRef.current.length) measureCenters();
-
-    const mx = e.clientX;
-    const wrapRect = wrapRef.current?.getBoundingClientRect();
-    const spanWidth = wrapRect?.width || 800;
-    const sigma = Math.max(95, spanWidth * 0.16);
-
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = null;
-
-      charRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const cx = centersRef.current[idx] ?? mx;
-        const dx = mx - cx;
-        const influence = Math.exp(-(dx * dx) / (2 * sigma * sigma));
-        const lift = -influence * 0.13; // em
-        const sc = 1 + influence * 0.1;
-        const tilt = Math.max(-5, Math.min(5, (-dx / sigma) * 4.5 * influence));
-
-        el.style.transition =
-          "transform 110ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease";
-        el.style.transform = `translate3d(0, ${lift.toFixed(4)}em, 0) scale(${sc.toFixed(3)}) rotateZ(${tilt.toFixed(2)}deg)`;
-
-        if (influence > 0.52) {
-          el.style.color = "var(--accent-a)";
-        } else if (influence > 0.22) {
-          el.style.color = "var(--accent-b)";
-        } else {
-          el.style.color = "";
-        }
-      });
-
-      if (dotRef.current) {
-        const dr = dotRef.current.getBoundingClientRect();
-        const ddx = mx - (dr.left + dr.width / 2);
-        const dinf = Math.exp(-(ddx * ddx) / (2 * sigma * sigma));
-        dotRef.current.style.transition = "transform 120ms ease-out";
-        dotRef.current.style.transform = `translate3d(0, ${(-dinf * 0.18).toFixed(4)}em, 0) scale(${(1 + dinf * 0.42).toFixed(3)})`;
-      }
-
-      if (barRef.current && wrapRect) {
-        const rel = Math.max(0, Math.min(1, (mx - wrapRect.left) / wrapRect.width));
-        barRef.current.style.opacity = "1";
-        barRef.current.style.transform = `translate3d(${((rel - 0.5) * 65).toFixed(2)}%, 0, 0) scaleX(0.32)`;
-      }
-    });
+    if (e.pointerType !== "mouse") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    targetRef.current = { x, y, active: true };
+    if (!hovering) setHovering(true);
+    kick();
   };
 
-  const triggerWave = () => {
-    if (reducedRef.current) return;
-    charRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      setTimeout(() => {
-        el.style.transition =
-          "transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), color 200ms ease";
-        el.style.transform = "translate3d(0, -0.14em, 0) scale(1.1)";
-        el.style.color = idx % 2 === 0 ? "var(--accent-a)" : "var(--accent-b)";
-        setTimeout(() => {
-          el.style.transition =
-            "transform 480ms cubic-bezier(0.22, 1, 0.36, 1), color 350ms ease";
-          el.style.transform = "translate3d(0, 0, 0) scale(1) rotateZ(0deg)";
-          el.style.color = "";
-        }, 200);
-      }, idx * 55);
-    });
+  const handlePointerLeave = () => {
+    targetRef.current = { x: 50, y: 50, active: false };
+    setHovering(false);
+    kick();
   };
 
-  // Adaptive sizing so both short ("Harsh") and longer names stay monumental without clipping
+  const handleClick = () => {
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    setFlash(true);
+    flashTimer.current = setTimeout(() => setFlash(false), 900);
+  };
+
+  // Dynamic font size so any name stays monumental with generous side margin (ZERO clipping!)
   const len = Math.max(3, name.length);
-  const maxVw = Math.min(20.5, 108 / len);
+  const vw = Math.min(19.5, 98 / len);
+  const fontSizeStyle = {
+    fontSize: `clamp(3.8rem, ${vw.toFixed(1)}vw, 14.5rem)`,
+  };
+
+  const wordClasses =
+    "block whitespace-nowrap font-[family-name:var(--font-sans)] font-extrabold leading-[1.12] tracking-[-0.06em] px-[0.14em]";
 
   return (
     <div
-      ref={wrapRef}
-      onPointerEnter={handlePointerEnter}
+      ref={stageRef}
+      data-gsap="footer-wordmark"
       onPointerMove={handlePointerMove}
-      onPointerLeave={resetLetters}
-      onClick={triggerWave}
+      onPointerLeave={handlePointerLeave}
+      onClick={handleClick}
       role="presentation"
-      className="relative select-none pt-8 pb-4 sm:pt-12 sm:pb-6 lg:pt-14 lg:pb-8 cursor-pointer"
+      className="relative z-10 flex flex-col items-center justify-center py-3 sm:py-5 lg:py-6 select-none cursor-pointer overflow-visible"
     >
-      {/* Clean mask with generous headroom so animated lifts & curves NEVER clip */}
-      <div className="overflow-hidden pt-[0.22em] pb-[0.14em] px-[0.04em]">
-        <p
+      {/* Inner 3D tilt plane (no per-letter overflow/will-change -> ZERO curve slicing!) */}
+      <div
+        ref={tiltRef}
+        className="relative inline-grid place-items-center overflow-visible"
+        style={{ transform: "perspective(1200px) rotateX(0deg) rotateY(0deg)" }}
+      >
+        {/* Base Layer: Crisp architectural outline + soft frosted fill */}
+        <h2
           aria-label={name}
-          className="flex items-baseline justify-center sm:justify-start font-[family-name:var(--font-sans)] font-extrabold leading-[1.06] tracking-[-0.045em] text-white"
+          className={`${wordClasses} col-start-1 row-start-1 text-center`}
           style={{
-            fontSize: `clamp(3.6rem, ${maxVw.toFixed(1)}vw, 15.5rem)`,
+            ...fontSizeStyle,
+            color: "rgba(255, 255, 255, 0.14)",
+            WebkitTextStroke: "1.5px rgba(255, 255, 255, 0.42)",
           }}
         >
-          {letters.map((ch, idx) => (
-            <span
-              key={`${ch}-${idx}`}
-              data-gsap="footer-letter"
-              className="inline-block will-change-transform"
-            >
-              <span
-                ref={(el) => {
-                  charRefs.current[idx] = el;
-                }}
-                className="inline-block origin-bottom will-change-transform"
-              >
-                {ch === " " ? "\u00A0" : ch}
-              </span>
-            </span>
-          ))}
+          {name}
           <span
-            data-gsap="footer-letter"
             aria-hidden="true"
-            className="inline-block will-change-transform"
-          >
-            <span
-              ref={dotRef}
-              className="inline-block h-[0.16em] w-[0.16em] ml-[0.045em] rounded-full align-baseline will-change-transform"
-              style={{ background: "var(--accent-a)" }}
-            />
-          </span>
-        </p>
+            className="inline-block align-baseline ml-[0.04em] h-[0.15em] w-[0.15em] rounded-full"
+            style={{ background: "var(--accent-a)" }}
+          />
+        </h2>
+
+        {/* Spotlight Reveal Layer: Solid white → theme accent gradient revealed by mouse lens */}
+        <span
+          ref={revealRef}
+          aria-hidden="true"
+          className={`${wordClasses} col-start-1 row-start-1 text-center pointer-events-none transition-opacity duration-500 ${
+            flash ? "opacity-100" : hovering ? "opacity-100" : "wordmark-idle-sheen"
+          }`}
+          style={{
+            ...fontSizeStyle,
+            backgroundImage:
+              "linear-gradient(125deg, #ffffff 10%, var(--accent-a) 55%, var(--accent-b) 100%)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
+            WebkitMaskImage: flash
+              ? "none"
+              : "radial-gradient(circle 200px at 50% 50%, #000 0%, #000 42%, transparent 100%)",
+            maskImage: flash
+              ? "none"
+              : "radial-gradient(circle 200px at 50% 50%, #000 0%, #000 42%, transparent 100%)",
+          }}
+        >
+          {name}
+          <span
+            className="inline-block align-baseline ml-[0.04em] h-[0.15em] w-[0.15em] rounded-full"
+            style={{ background: "var(--accent-a)" }}
+          />
+        </span>
       </div>
 
-      {/* Subtle cursor-tracking gradient hairline accent under wordmark */}
-      <div className="relative mt-2 h-[2px] w-full overflow-hidden rounded-full bg-white/8" aria-hidden="true">
+      {/* Subtle cursor-tracking gradient hairline accent */}
+      <div className="relative mt-1 sm:mt-2 h-[2px] w-full max-w-3xl overflow-hidden rounded-full bg-white/8" aria-hidden="true">
         <span
-          ref={barRef}
-          className="block h-full w-full origin-center opacity-0 transition-[transform,opacity] duration-200 ease-out"
+          ref={lineRef}
+          className="block h-full w-full origin-center"
           style={{
             background: "linear-gradient(90deg, transparent, var(--accent-a), var(--accent-b), transparent)",
-            transform: "translate3d(0, 0, 0) scaleX(0.15)",
+            transform: "translate3d(0, 0, 0) scaleX(0.16)",
+            opacity: 0.28,
           }}
         />
       </div>

@@ -398,6 +398,22 @@
   }
 }
 
+@keyframes wordmark-sheen {
+  0% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0.68;
+  }
+}
+
+.wordmark-idle-sheen {
+  animation: wordmark-sheen 4.5s ease-in-out infinite;
+}
+
 .animate-grid-drift {
   animation: mobile-grid-drift 18s ease-in-out infinite;
 }
