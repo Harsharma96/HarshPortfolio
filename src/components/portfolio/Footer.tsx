@@ -9,27 +9,21 @@ export function Footer() {
   const { hero, contact } = data;
 
   const siteLinks = [
-    { label: "Home", href: "#home" },
     { label: "About", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Activity", href: "#activity" },
     { label: "Work", href: "#work" },
+    { label: "Activity", href: "#activity" },
     { label: "Contact", href: "#contact" },
   ];
 
   const services = [
     ".NET Development",
     "Full-Stack Web",
-    "ASP.NET Core",
     "Database Design",
-    "Next.js UI",
   ];
 
   const socials = [
     contact.socials?.github ? { label: "GitHub", href: contact.socials.github } : null,
     contact.socials?.linkedin ? { label: "LinkedIn", href: contact.socials.linkedin } : null,
-    contact.socials?.instagram ? { label: "Instagram", href: contact.socials.instagram } : null,
-    contact.socials?.peerlist ? { label: "Peerlist", href: contact.socials.peerlist } : null,
     contact.socials?.twitter ? { label: "Twitter", href: contact.socials.twitter } : null,
   ].filter(Boolean) as Array<{ label: string; href: string }>;
 
@@ -44,101 +38,103 @@ export function Footer() {
     <footer className="cv-auto mt-8 sm:mt-12 pb-6 sm:pb-10">
       <div
         data-gsap="footer-card"
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-5 pt-7 pb-5 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-5 pt-7 pb-5 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12 flex flex-col lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12"
       >
-        {/* Top Row: Big Email + Arrow on Left, 3 Clean Columns on Right */}
-        <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
-          {/* Left: Say hello + huge email + circular accent arrow */}
-          <div className="min-w-0">
-            <p className="font-[family-name:var(--font-sans)] text-xs font-medium text-white/55">
-              Say hello
-            </p>
+        {/* 1. Email + Availability (Top on Mobile, Top-Left on Desktop) */}
+        <div className="relative z-10 min-w-0 order-1 lg:col-start-1 lg:row-start-1">
+          <p className="font-[family-name:var(--font-sans)] text-xs font-medium text-white/55">
+            Say hello
+          </p>
 
-            <a
-              href={`mailto:${contact.email}`}
-              data-gsap="footer-email"
-              className="group mt-2.5 inline-flex max-w-full flex-wrap items-center gap-2.5 sm:gap-3.5"
+          <a
+            href={`mailto:${contact.email}`}
+            data-gsap="footer-email"
+            className="group mt-2.5 inline-flex max-w-full flex-wrap items-center gap-2.5 sm:gap-3.5"
+          >
+            <span className="break-all font-[family-name:var(--font-sans)] text-xl xs:text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.5rem] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-white/85">
+              {contact.email}
+            </span>
+            <span
+              style={{ background: "var(--accent-a)" }}
+              className="grid h-9 w-9 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-full text-[#090a0f] transition-transform duration-300 ease-out group-hover:scale-110 group-hover:translate-x-1"
+              aria-hidden="true"
             >
-              <span className="break-all font-[family-name:var(--font-sans)] text-xl xs:text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.5rem] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-white/85">
-                {contact.email}
-              </span>
-              <span
-                style={{ background: "var(--accent-a)" }}
-                className="grid h-9 w-9 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-full text-[#090a0f] transition-transform duration-300 ease-out group-hover:scale-110 group-hover:translate-x-1"
-                aria-hidden="true"
-              >
-                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-0.5" />
-              </span>
-            </a>
+              <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </span>
+          </a>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-              <span className="inline-flex items-center gap-2 font-semibold text-white/90">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-                {hero.badgeText || "Available for opportunities"}
-              </span>
-              <span className="text-white/50">
-                {contact.location || "Building worldwide"}
-              </span>
-            </div>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+            <span className="inline-flex items-center gap-2 font-semibold text-white/90">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+              {hero.badgeText || "Available for opportunities"}
+            </span>
+            <span className="text-white/50">
+              {contact.location || "Building worldwide"}
+            </span>
+          </div>
+        </div>
+
+        {/* 2. Clean 3 Columns — BELOW name on Mobile, ABOVE name (Top-Right) on Desktop */}
+        <div className="relative z-10 grid grid-cols-3 gap-4 sm:gap-8 order-4 mt-5 pt-5 border-t border-white/12 lg:order-none lg:col-start-2 lg:row-start-1 lg:mt-0 lg:pt-0 lg:border-t-0">
+          <nav aria-label="Footer site links" data-gsap="footer-col">
+            <p className="text-[11px] font-medium text-white/45 mb-2.5">Site</p>
+            <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
+              {siteLinks.map((item) => (
+                <li key={item.label}>
+                  <a
+                    href={item.href}
+                    className="inline-block transition-[transform,color] duration-200 hover:translate-x-1 hover:text-white"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div data-gsap="footer-col">
+            <p className="text-[11px] font-medium text-white/45 mb-2.5">Services</p>
+            <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
+              {services.map((srv) => (
+                <li key={srv} className="text-white/80">
+                  {srv}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Right: 3 Minimal Columns (Site / Services / Follow) */}
-          <div className="grid grid-cols-3 gap-4 sm:gap-8">
-            <nav aria-label="Footer site links" data-gsap="footer-col">
-              <p className="text-[11px] font-medium text-white/45 mb-3">Site</p>
-              <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
-                {siteLinks.map((item) => (
-                  <li key={item.label}>
-                    <a
-                      href={item.href}
-                      className="inline-block transition-[transform,color] duration-200 hover:translate-x-1 hover:text-white"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <div data-gsap="footer-col">
-              <p className="text-[11px] font-medium text-white/45 mb-3">Services</p>
-              <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
-                {services.map((srv) => (
-                  <li key={srv} className="text-white/80">
-                    {srv}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div data-gsap="footer-col">
-              <p className="text-[11px] font-medium text-white/45 mb-3">Follow</p>
-              <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
-                {socials.map((s) => (
-                  <li key={s.label}>
-                    <a
-                      href={s.href}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-block transition-[transform,color] duration-200 hover:translate-x-1 hover:text-white"
-                    >
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div data-gsap="footer-col">
+            <p className="text-[11px] font-medium text-white/45 mb-2.5">Follow</p>
+            <ul className="space-y-2 text-xs sm:text-[13px] font-semibold text-white/90">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-block transition-[transform,color] duration-200 hover:translate-x-1 hover:text-white"
+                  >
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
         {/* Hairline Divider */}
-        <div className="relative z-10 mt-6 sm:mt-8 border-t border-white/12" aria-hidden="true" />
+        <div
+          className="relative z-10 order-2 mt-6 border-t border-white/12 lg:col-span-2 lg:row-start-2 lg:mt-8"
+          aria-hidden="true"
+        />
 
-        {/* Monumental Full-Width Clean Wordmark + Cinematic Mouse Spotlight (ZERO stroke artifacts, ZERO clipping) */}
-        <CinematicWordmark name={wordmarkText} />
+        {/* Monumental Full-Width Clean Wordmark + Cinematic Mouse Spotlight */}
+        <div className="order-3 lg:col-span-2 lg:row-start-3">
+          <CinematicWordmark name={wordmarkText} />
+        </div>
 
         {/* Bottom Hairline Bar */}
-        <div className="relative z-10 border-t border-white/12 pt-3.5 sm:pt-4 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
+        <div className="relative z-10 order-5 mt-5 border-t border-white/12 pt-3.5 sm:pt-4 lg:col-span-2 lg:row-start-4 lg:mt-0 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
           <p>
             © {new Date().getFullYear()} {brandName}. {hero.role || ".NET Developer"} Portfolio.
           </p>
@@ -254,7 +250,6 @@ function CinematicWordmark({ name }: { name: string }) {
     flashTimer.current = setTimeout(() => setFlash(false), 900);
   };
 
-  // Container-query width (`cqw`) scales HARSHARMA. cleanly edge-to-edge on EVERY screen size
   const wordClasses =
     "block whitespace-nowrap uppercase font-[family-name:var(--font-sans)] font-extrabold leading-[1.08] tracking-[-0.045em] px-[0.06em]";
 
@@ -273,13 +268,11 @@ function CinematicWordmark({ name }: { name: string }) {
       className="relative z-10 w-full flex flex-col items-center justify-center py-3 sm:py-5 lg:py-6 select-none cursor-pointer overflow-visible"
       style={{ containerType: "inline-size" }}
     >
-      {/* Inner 3D tilt plane — ZERO text-stroke, ZERO overlapping triangle artifacts, ZERO clipping */}
       <div
         ref={tiltRef}
         className="relative inline-grid place-items-center overflow-visible"
         style={{ transform: "perspective(1200px) rotateX(0deg) rotateY(0deg)" }}
       >
-        {/* Base Layer: Razor-sharp sculpted solid editorial white (exact studio look!) */}
         <h2
           aria-label={name}
           className={`${wordClasses} col-start-1 row-start-1 text-center`}
@@ -299,7 +292,6 @@ function CinematicWordmark({ name }: { name: string }) {
           />
         </h2>
 
-        {/* Spotlight Overlay: Vibrant liquid theme gradient revealed smoothly by mouse lens */}
         <span
           ref={revealRef}
           aria-hidden="true"
@@ -329,7 +321,6 @@ function CinematicWordmark({ name }: { name: string }) {
         </span>
       </div>
 
-      {/* Subtle cursor-tracking gradient hairline accent */}
       <div className="relative mt-2 h-[2px] w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
         <span
           ref={lineRef}
