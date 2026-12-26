@@ -218,7 +218,7 @@ export const defaultPortfolioData: PortfolioData = {
         description:
           "🪔 Premium Natural Dhoop Sticks\n🌿 Bamboo-Free | Charcoal-Free\n🌸 Pure Fragrance, Sacred Traditions\n🇮🇳 Proudly Made in Bharat",
         tech: ["HTML", "CSS"],
-        liveUrl: "https://shri-ram-rho.vercel.app",
+        liveUrl: "https://punditji.vercel.app/",
         githubUrl: "",
         images: [],
         role: "Frontend",
@@ -235,7 +235,7 @@ export const defaultPortfolioData: PortfolioData = {
         description:
           "Take your fitness journey to the next level with Everest Nutrition – your destination for premium sports nutrition and performance supplements.",
         tech: ["HTML", "CSS"],
-        liveUrl: "https://chirag-nutritions.vercel.app",
+        liveUrl: "https://everest-nutritions.vercel.app/",
         githubUrl: "",
         images: [],
         role: "Frontend",
@@ -358,9 +358,17 @@ export function mergeWithDefaults(parsed: any): PortfolioData {
     "/harsh-3d-model.webp",
   ]);
 
+  const legacyLiveUrls: Record<string, string> = {
+    "https://shri-ram-rho.vercel.app": "https://punditji.vercel.app/",
+    "https://shri-ram-rho.vercel.app/": "https://punditji.vercel.app/",
+    "https://chirag-nutritions.vercel.app": "https://everest-nutritions.vercel.app/",
+    "https://chirag-nutritions.vercel.app/": "https://everest-nutritions.vercel.app/",
+  };
+
   const project = normalizeProjectSection(parsed.project);
   project.items = project.items.map((item) => ({
     ...item,
+    liveUrl: legacyLiveUrls[item.liveUrl] ?? item.liveUrl,
     images: item.images.map((img) => (img === "/foodeat.jpg" ? "/foodeat.webp" : img)),
   }));
 
