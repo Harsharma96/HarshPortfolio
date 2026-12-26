@@ -17,16 +17,16 @@ export function About() {
 
             <div className="space-y-2.5 sm:space-y-4 text-xs sm:text-sm xl:text-base leading-relaxed text-muted-foreground">
               {about.paragraphs.map((para, idx) => (
-                <p key={idx}>{para}</p>
+                <p key={idx} data-gsap="about-para">{para}</p>
               ))}
             </div>
           </div>
 
-          <div className="mt-5 sm:mt-8 grid gap-2.5 sm:gap-3 grid-cols-1 sm:grid-cols-3">
+          <div data-gsap="about-stats" className="mt-5 sm:mt-8 grid gap-2.5 sm:gap-3 grid-cols-1 sm:grid-cols-3">
             {about.stats.map((s, i) => {
               const IconComponent = resolveIcon(s.iconName);
               return (
-                <Reveal key={s.label} delay={i * 0.06}>
+                <div key={s.label} data-gsap="about-stat">
                   <Card
                     hover
                     className="group relative h-full overflow-hidden border-border bg-secondary/50 p-3 sm:p-5 rounded-xl sm:rounded-2xl"
@@ -48,7 +48,7 @@ export function About() {
                       </div>
                     </div>
                   </Card>
-                </Reveal>
+                </div>
               );
             })}
           </div>

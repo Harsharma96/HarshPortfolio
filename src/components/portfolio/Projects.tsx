@@ -41,7 +41,7 @@ export function Projects() {
 
   return (
     <section id="work" className="cv-auto mt-4 sm:mt-5 scroll-mt-28">
-      <Reveal>
+      <div data-gsap="projects-header">
         <Card className="p-4 sm:p-8 xl:p-12 rounded-2xl sm:rounded-3xl">
           <SectionHeading
             kicker={project.kicker}
@@ -55,7 +55,7 @@ export function Projects() {
             {project.heading}
           </SectionHeading>
         </Card>
-      </Reveal>
+      </div>
 
       {items.length > 0 && (isDesktop ? <ExhibitTrack items={items} /> : <MobileStack items={items} />)}
     </section>

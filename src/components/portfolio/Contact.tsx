@@ -21,7 +21,7 @@ export function Contact() {
       </Reveal>
 
       <div className="mt-4 sm:mt-8 grid gap-3.5 sm:gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Reveal>
+        <div data-gsap="contact-main">
           <Card className="flex h-full flex-col justify-between p-4 sm:p-8 xl:p-12 rounded-2xl sm:rounded-3xl">
             <p className="max-w-md text-xs sm:text-sm xl:text-base leading-relaxed text-muted-foreground">
               {contact.message}
@@ -46,9 +46,10 @@ export function Contact() {
               </a>
             </div>
 
-            <div className="mt-5 sm:mt-7 flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+            <div data-gsap="social-row" className="mt-5 sm:mt-7 flex flex-wrap items-center gap-1.5 sm:gap-2.5">
               {contact.socials.github && (
                 <a
+                  data-gsap="social-pill"
                   href={contact.socials.github}
                   target="_blank"
                   rel="noreferrer noopener"
@@ -60,6 +61,7 @@ export function Contact() {
               )}
               {contact.socials.linkedin && (
                 <a
+                  data-gsap="social-pill"
                   href={contact.socials.linkedin}
                   target="_blank"
                   rel="noreferrer noopener"
@@ -71,6 +73,7 @@ export function Contact() {
               )}
               {contact.socials.instagram && (
                 <a
+                  data-gsap="social-pill"
                   href={contact.socials.instagram}
                   target="_blank"
                   rel="noreferrer noopener"
@@ -82,6 +85,7 @@ export function Contact() {
               )}
               {contact.socials.peerlist && (
                 <a
+                  data-gsap="social-pill"
                   href={contact.socials.peerlist}
                   target="_blank"
                   rel="noreferrer noopener"
@@ -95,6 +99,7 @@ export function Contact() {
               )}
               {contact.socials.twitter && (
                 <a
+                  data-gsap="social-pill"
                   href={contact.socials.twitter}
                   target="_blank"
                   rel="noreferrer noopener"
@@ -106,9 +111,9 @@ export function Contact() {
               )}
             </div>
           </Card>
-        </Reveal>
+        </div>
 
-        <Reveal delay={0.08}>
+        <div>
           <div className="flex flex-col justify-center gap-2.5 sm:gap-3.5">
             {details.map((d, i) => {
               const inner = (
@@ -128,15 +133,15 @@ export function Contact() {
                 </Card>
               );
               return d.href ? (
-                <a key={d.label} href={d.href} className="block">
+                <a key={d.label} href={d.href} data-gsap="contact-detail" className="block">
                   {inner}
                 </a>
               ) : (
-                <div key={d.label}>{inner}</div>
+                <div key={d.label} data-gsap="contact-detail">{inner}</div>
               );
             })}
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

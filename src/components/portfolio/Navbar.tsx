@@ -56,6 +56,7 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
       <nav
         aria-label="Main"
+        data-gsap="nav-bar"
         className={`mx-auto w-full max-w-[1780px] 2xl:max-w-[1920px] border px-4 py-2.5 sm:py-3 transition-colors duration-200 sm:px-6 xl:px-8 ${
           open
             ? "rounded-3xl border-border/60 bg-background/95 md:bg-background/90 shadow-lg md:backdrop-blur-md"

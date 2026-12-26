@@ -416,7 +416,7 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
 
       <div className="mt-6 sm:mt-10 grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-[1.3fr_1fr] xl:grid-cols-[1.4fr_1fr]">
         {/* LEFT CARD: CONTRIBUTION MAP (GitHub) */}
-        <Reveal delay={0.06}>
+        <div data-gsap="activity-left">
           <Card className="p-3 sm:p-7 xl:p-8 flex h-full flex-col justify-between">
             <div>
               <div className="flex items-center justify-between border-b border-border/60 pb-2.5 sm:pb-4">
@@ -438,7 +438,7 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
               </div>
 
               <div className="mt-2 sm:hidden">
-                <span className="font-mono text-lg font-black text-foreground">{github.totalContributions}</span>
+                <span className="font-mono text-lg font-black text-foreground" data-gsap="count-up" data-target={github.totalContributions}>{github.totalContributions}</span>
                 <span className="block text-[9px] font-mono text-muted-foreground uppercase leading-none">
                   Commits (Year)
                 </span>
@@ -507,10 +507,10 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
               </a>
             </div>
           </Card>
-        </Reveal>
+        </div>
 
         {/* RIGHT CARD: ALGORITHM PROFICIENCY (LeetCode) */}
-        <Reveal delay={0.12}>
+        <div data-gsap="activity-right">
           <Card className="p-3 sm:p-7 xl:p-8 flex h-full flex-col justify-between">
             <div>
               <div className="flex items-center justify-between border-b border-border/60 pb-2.5 sm:pb-4">
@@ -591,7 +591,7 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
                     </svg>
 
                     <div className="absolute flex flex-col items-center justify-center text-center">
-                      <span className="font-mono text-[11px] sm:text-xl font-black text-foreground leading-none">
+                      <span className="font-mono text-[11px] sm:text-xl font-black text-foreground leading-none" data-gsap="count-up" data-target={leetcode.totalSolved}>
                         {leetcode.totalSolved}
                       </span>
                       <span className="font-mono text-[6px] sm:text-[8px] font-bold tracking-wider text-muted-foreground uppercase mt-0.5">
@@ -706,7 +706,7 @@ export function Activity({ overrideActivity, previewStats }: ActivityProps = {})
               </a>
             </div>
           </Card>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

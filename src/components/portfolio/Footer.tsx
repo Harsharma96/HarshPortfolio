@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, Github, Linkedin, Instagram, Twitter, Mail } from "lucide-react";
-import { Card, Reveal } from "./Reveal";
+import { Card } from "./Reveal";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 export function Footer() {
@@ -23,7 +23,7 @@ export function Footer() {
 
   return (
     <footer className="cv-auto mt-5 pb-8 sm:pb-12">
-      <Reveal>
+      <div data-gsap="footer-card">
         <Card className="p-5 sm:p-8 xl:p-11">
           {/* Top Row: Name, Role, Back to Top */}
           <div className="flex items-start justify-between gap-4">
@@ -146,7 +146,7 @@ export function Footer() {
             </div>
           </div>
         </Card>
-      </Reveal>
+      </div>
     </footer>
   );
 }

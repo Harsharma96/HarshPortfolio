@@ -20,7 +20,11 @@ export function Skills() {
               const isLast = i === skills.groups.length - 1 && skills.groups.length % 2 !== 0;
 
               return (
-                <Reveal key={g.title} delay={i * 0.05} className={isLast ? "sm:col-span-2 lg:col-span-1" : ""}>
+                <div
+                  key={g.title}
+                  data-gsap="skill-card"
+                  className={isLast ? "sm:col-span-2 lg:col-span-1" : ""}
+                >
                   <Card
                     hover
                     className="group relative flex h-full flex-col justify-start overflow-hidden border-border bg-secondary/50 p-2.5 xs:p-3 sm:p-5 rounded-xl sm:rounded-2xl"
@@ -60,6 +64,7 @@ export function Skills() {
                       {g.items.map((it) => (
                         <li
                           key={it}
+                          data-gsap="skill-item"
                           className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs xl:text-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-card hover:text-foreground"
                         >
                           <span
@@ -73,7 +78,7 @@ export function Skills() {
                       ))}
                     </ul>
                   </Card>
-                </Reveal>
+                </div>
               );
             })}
           </div>

@@ -100,7 +100,7 @@ export function Card({
 
 export function Label({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground shadow-xs transition-colors duration-200 hover:border-primary/40 hover:text-foreground">
+    <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground shadow-xs transition-colors duration-200 hover:border-primary/40 hover:text-foreground">
       <span className="h-1.5 w-1.5 rounded-full bg-primary/80" aria-hidden="true" />
       {children}
     </span>

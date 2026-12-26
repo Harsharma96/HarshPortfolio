@@ -9,9 +9,9 @@ export function Certification() {
   const { certification } = data;
 
   return (
-    <section className="cv-auto mt-4 sm:mt-5 grid gap-3.5 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section data-gsap="cert-section" className="cv-auto mt-4 sm:mt-5 grid gap-3.5 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* 1. Certification Credential Card */}
-      <Reveal>
+      <div data-gsap="cert-card">
         <Card hover className="group h-full p-4 sm:p-8 xl:p-12 rounded-2xl sm:rounded-3xl">
           <SectionHeading kicker={certification.kicker}>{certification.heading}</SectionHeading>
 
@@ -39,6 +39,7 @@ export function Certification() {
               {certification.topics.map((t) => (
                 <li
                   key={t}
+                  data-gsap="cert-topic"
                   className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] sm:text-xs font-semibold text-muted-foreground shadow-xs transition-colors duration-200 hover:text-primary-foreground hover:bg-primary hover:border-primary/50"
                 >
                   {t}
@@ -47,10 +48,10 @@ export function Certification() {
             </ul>
           </div>
         </Card>
-      </Reveal>
+      </div>
 
       {/* 2. Developer Mindset Card with GPU-composited rotating border beam */}
-      <Reveal delay={0.08}>
+      <div data-gsap="mindset-card">
         <div className="border-beam-ring group relative h-full w-full rounded-2xl sm:rounded-3xl p-[1.5px] select-none">
           <div className="animate-float-subtle relative z-10 flex h-full flex-col justify-center overflow-hidden rounded-[calc(1rem-1px)] sm:rounded-[calc(1.5rem-1px)] border border-white/10 bg-[#090a0f] p-4 sm:p-8 xl:p-12 text-white shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-colors duration-300 hover:border-white/30">
             {/* Soft radial aurora glows (zero expensive CSS blur filter) */}
@@ -81,17 +82,17 @@ export function Certification() {
             </blockquote>
 
             <div className="relative z-10 mt-3.5 sm:mt-6 text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-white/90 flex items-center gap-1.5 flex-wrap">
-              <span>LEARN</span>
-              <span className="text-sky-400 font-extrabold" aria-hidden="true">→</span>
-              <span>BUILD</span>
-              <span className="text-emerald-400 font-extrabold" aria-hidden="true">→</span>
-              <span>IMPROVE</span>
-              <span className="text-purple-400 font-extrabold" aria-hidden="true">→</span>
-              <span>REPEAT</span>
+              <span data-gsap="mantra-word">LEARN</span>
+              <span data-gsap="mantra-word" className="text-sky-400 font-extrabold" aria-hidden="true">→</span>
+              <span data-gsap="mantra-word">BUILD</span>
+              <span data-gsap="mantra-word" className="text-emerald-400 font-extrabold" aria-hidden="true">→</span>
+              <span data-gsap="mantra-word">IMPROVE</span>
+              <span data-gsap="mantra-word" className="text-purple-400 font-extrabold" aria-hidden="true">→</span>
+              <span data-gsap="mantra-word">REPEAT</span>
             </div>
           </div>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

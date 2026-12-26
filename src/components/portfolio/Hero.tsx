@@ -48,7 +48,7 @@ export function Hero() {
       <div className="grid gap-3 sm:gap-5 lg:gap-6 lg:grid-cols-[380px_minmax(0,1.2fr)_290px] xl:grid-cols-[410px_minmax(0,1.25fr)_310px] 2xl:grid-cols-[460px_minmax(0,1.3fr)_340px] lg:min-h-[calc(100vh-140px)] items-stretch">
         {/* Mobile: Side-by-Side 2-column layout (Avatar + Intro), Desktop: Direct grid children via lg:contents */}
         <div className="grid grid-cols-[136px_1fr] xs:grid-cols-[154px_1fr] sm:grid-cols-2 gap-2.5 sm:gap-4 lg:contents items-stretch">
-          <div className="h-full">
+          <div className="h-full" data-gsap="hero-portrait">
             <AvatarCard3D
               imgSrc={imgSrc}
               cutoutSrc={hero.avatarCutoutUrl || DEFAULT_AVATAR_URL}
@@ -60,7 +60,7 @@ export function Hero() {
             />
           </div>
 
-          <div className="h-full">
+          <div className="h-full" data-gsap="hero-card">
             <Card className="flex h-full flex-col justify-between p-3 xs:p-4 sm:p-8 xl:p-12 2xl:p-14 rounded-[26px] sm:rounded-[36px] xl:rounded-[42px]">
               <div>
                 <h1 className="font-[family-name:var(--font-display)] text-lg xs:text-2xl sm:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-bold leading-tight sm:leading-[1.08] tracking-tight">
@@ -98,6 +98,7 @@ export function Hero() {
               <div className="mt-2.5 sm:mt-7 xl:mt-9 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-3">
                 <a
                   href="#work"
+                  data-gsap="magnetic"
                   className="group relative inline-flex items-center justify-center gap-1 sm:gap-2 overflow-hidden rounded-full bg-primary px-2.5 py-1.5 xs:px-3.5 xs:py-2 sm:px-6 sm:py-3.5 xl:px-8 xl:py-4 text-[10px] xs:text-xs xl:text-sm font-bold uppercase tracking-wider sm:tracking-[0.18em] text-primary-foreground shadow-md transition-transform duration-200 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 w-full sm:w-auto"
                 >
                   <span className="relative z-10 flex items-center gap-1 sm:gap-2">
@@ -108,6 +109,7 @@ export function Hero() {
                 </a>
                 <button
                   type="button"
+                  data-gsap="magnetic"
                   onClick={() => setResumeOpen(true)}
                   className="group inline-flex items-center justify-center gap-1 sm:gap-2 rounded-full border border-border bg-card px-2 py-1.5 xs:px-3 xs:py-2 sm:px-6 sm:py-3.5 xl:px-8 xl:py-4 text-[10px] xs:text-xs xl:text-sm font-bold uppercase tracking-wider sm:tracking-[0.18em] text-foreground transition-transform duration-200 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 hover:border-primary/50 hover:bg-secondary cursor-pointer w-full sm:w-auto"
                 >
@@ -120,13 +122,13 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="h-full">
+        <div className="h-full" data-gsap="hero-stack">
           <Card className="flex h-full flex-col justify-between p-3.5 sm:p-6 xl:p-8 rounded-[26px] sm:rounded-[36px] xl:rounded-[42px]">
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <Label>Tech stack</Label>
-                <span className="text-[10px] sm:text-xs uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
-                  <span>Click for code</span>
+                <span className="text-[10px] sm:text-xs whitespace-nowrap uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
+                  <span className="lg:hidden xl:inline">Click for code</span>
                   <span className="text-primary font-mono" aria-hidden="true">&lt;/&gt;</span>
                 </span>
               </div>
@@ -137,6 +139,7 @@ export function Hero() {
                   return (
                     <li
                       key={s.label}
+                      data-gsap="hero-pill"
                       className={isLastOdd ? "col-span-2 xs:col-span-1 sm:col-span-2" : ""}
                     >
                       <button

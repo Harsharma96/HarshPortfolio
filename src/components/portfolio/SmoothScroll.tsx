@@ -1,11 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, type ReactNode } from "react";
+
+const GsapMotion = dynamic(
+  () => import("./GsapMotion").then((m) => m.GsapMotion),
+  { ssr: false }
+);
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target instanceof Element ? e.target.closest("a") : null;
+      const target = (e.target as HTMLElement).closest("a");
       if (
         target &&
         target.hash &&
@@ -28,5 +34,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("click", handleAnchorClick);
   }, []);
 
-  return <>{children}</>;
+  return (
+    <>
+      <GsapMotion />
+      {children}
+    </>
+  );
 }
