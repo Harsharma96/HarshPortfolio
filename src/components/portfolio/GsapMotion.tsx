@@ -189,13 +189,24 @@ export function GsapMotion() {
           });
         });
 
-        /* ── 5b. PROJECTS HEADER (Slide from Left) ───────────── */
+        /* ── 5b. PROJECTS (Header + Left/Right Exhibit Cards) ── */
         gsap.from("[data-gsap='projects-header']", {
           x: -sideSoft,
           opacity: 0,
-          duration: 0.68,
+          duration: 0.65,
           ease: "power3.out",
           scrollTrigger: st("#work"),
+          ...clear,
+        });
+        gsap.from("[data-gsap='exhibit-card']", {
+          x: (i: number) => (i % 2 === 0 ? -sideSoft : sideSoft),
+          y: 22,
+          opacity: 0,
+          scale: 0.96,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: st("#work", "top 82%"),
           ...clear,
         });
 

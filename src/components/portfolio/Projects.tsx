@@ -1,43 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
-import { Card, Reveal, SectionHeading } from "./Reveal";
+import { ArrowUpRight, Github } from "lucide-react";
+import { Card, SectionHeading } from "./Reveal";
 import { usePortfolio } from "@/context/PortfolioContext";
 import type { ProjectItem, ProjectVisual } from "@/data/portfolioDefaults";
 
 const ACCENT = "var(--accent-a)";
 const ACCENT_2 = "var(--accent-b)";
 const VISUALS: Exclude<ProjectVisual, "auto">[] = ["dashboard", "modules", "mobile", "landing"];
-const ENTRY_PER_CARD = 0.38;
-
-const GRID_BG = {
-  backgroundImage:
-    "linear-gradient(color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px)",
-  backgroundSize: "56px 56px",
-};
-
-function clamp01(v: number) {
-  return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return isDesktop;
-}
 
 export function Projects() {
   const { data } = usePortfolio();
   const { project } = data;
   const items = project.items || [];
-  const isDesktop = useIsDesktop();
 
   return (
     <section id="work" className="cv-auto mt-4 sm:mt-5 scroll-mt-28">
@@ -54,241 +29,19 @@ export function Projects() {
           >
             {project.heading}
           </SectionHeading>
+
+          {items.length > 0 && (
+            <div className="mt-6 sm:mt-8 grid gap-4 sm:gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch">
+              {items.map((item, i) => (
+                <div key={item.id || i} data-gsap="exhibit-card" className="h-full">
+                  <Exhibit item={item} index={i} />
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       </div>
-
-      {items.length > 0 && (isDesktop ? <ExhibitTrack items={items} /> : <MobileStack items={items} />)}
     </section>
-  );
-}
-
-/* ───────── Desktop: pinned stage — 3D fly-in exhibits + horizontal pan + ring cursor ───────── */
-
-function ExhibitTrack({ items }: { items: ProjectItem[] }) {
-  const outerRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const barRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLSpanElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-  const vpRectRef = useRef<DOMRect | null>(null);
-  const ringRafRef = useRef<number | null>(null);
-
-  const [layout, setLayout] = useState({ w: 1280, h: 800, distance: 0 });
-  const [hovering, setHovering] = useState(false);
-
-  const entry = items.length * ENTRY_PER_CARD * layout.h;
-  const total = Math.max(1, entry + layout.distance);
-  const entryEnd = entry / total;
-
-  useEffect(() => {
-    const measure = () => {
-      if (!trackRef.current || !viewportRef.current) return;
-      const vp = viewportRef.current;
-      setLayout({
-        w: vp.clientWidth || window.innerWidth,
-        h: vp.clientHeight || window.innerHeight,
-        distance: Math.max(0, trackRef.current.scrollWidth - vp.clientWidth),
-      });
-    };
-    measure();
-    window.addEventListener("resize", measure, { passive: true });
-    return () => window.removeEventListener("resize", measure);
-  }, [items.length]);
-
-  useEffect(() => {
-    let rafId: number | null = null;
-    let current = 0;
-    let target = 0;
-    let animating = false;
-
-    const applyProgress = (p: number) => {
-      const travel = layout.w * 0.6;
-      const panP = layout.distance > 0 ? clamp01((p - entryEnd) / Math.max(0.001, 1 - entryEnd)) : 0;
-
-      if (trackRef.current) {
-        trackRef.current.style.transform = `translate3d(${(-panP * layout.distance).toFixed(1)}px, 0, 0)`;
-      }
-      if (barRef.current) {
-        barRef.current.style.transform = `scale3d(${p.toFixed(4)}, 1, 1)`;
-      }
-      if (hintRef.current) {
-        hintRef.current.style.opacity = String(clamp01(1 - p / 0.05).toFixed(3));
-      }
-
-      for (let i = 0; i < items.length; i++) {
-        const el = cardRefs.current[i];
-        if (!el) continue;
-        const r0 = (i * ENTRY_PER_CARD * layout.h * 0.8) / total;
-        const r1 = ((i + 1.25) * ENTRY_PER_CARD * layout.h) / total;
-        const t = clamp01((p - r0) / Math.max(0.001, r1 - r0));
-        const x = (1 - t) * travel;
-        const y = (1 - t) * 90;
-        const ry = (1 - t) * -38;
-        const rz = (1 - t) * 6;
-        const sc = 0.82 + 0.18 * t;
-        const op = clamp01(t / 0.35);
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-        el.style.opacity = op.toFixed(3);
-      }
-    };
-
-    const tick = () => {
-      rafId = null;
-      current += (target - current) * 0.16;
-      if (Math.abs(target - current) < 0.0008) {
-        current = target;
-        animating = false;
-      }
-      applyProgress(current);
-      if (animating) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onScroll = () => {
-      const outer = outerRef.current;
-      if (!outer) return;
-      const rect = outer.getBoundingClientRect();
-      const scrollable = Math.max(1, rect.height - window.innerHeight);
-      target = clamp01(-rect.top / scrollable);
-      if (!animating) {
-        animating = true;
-        if (rafId === null) rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    // Initial position
-    const outer = outerRef.current;
-    if (outer) {
-      const rect = outer.getBoundingClientRect();
-      const scrollable = Math.max(1, rect.height - window.innerHeight);
-      current = target = clamp01(-rect.top / scrollable);
-      applyProgress(current);
-    }
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [items.length, layout.w, layout.h, layout.distance, entryEnd, total]);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !ringRef.current) return;
-    if (!vpRectRef.current && viewportRef.current) {
-      vpRectRef.current = viewportRef.current.getBoundingClientRect();
-    }
-    const r = vpRectRef.current;
-    if (!r) return;
-    const mx = e.clientX - r.left;
-    const my = e.clientY - r.top;
-    if (ringRafRef.current !== null) cancelAnimationFrame(ringRafRef.current);
-    ringRafRef.current = requestAnimationFrame(() => {
-      ringRafRef.current = null;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) scale(${hovering ? 1.25 : 0.7})`;
-      }
-    });
-  };
-
-  return (
-    <div
-      ref={outerRef}
-      className="relative mt-4 sm:mt-5"
-      style={{ height: `calc(100svh + ${entry + layout.distance}px)` }}
-    >
-      <div
-        ref={viewportRef}
-        onPointerEnter={() => {
-          if (viewportRef.current) vpRectRef.current = viewportRef.current.getBoundingClientRect();
-        }}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={() => {
-          vpRectRef.current = null;
-          if (ringRef.current) ringRef.current.style.transform = "translate3d(-100px, -100px, 0) scale(0.7)";
-        }}
-        className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden rounded-2xl sm:rounded-3xl pt-20 pb-6"
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={GRID_BG} />
-
-        <div
-          ref={trackRef}
-          className={`relative flex w-max items-stretch gap-5 xl:gap-7 px-[4vw] will-change-transform ${
-            layout.distance > 0 ? "self-start" : "self-center"
-          }`}
-          style={{ perspective: 1600 }}
-        >
-          {items.map((item, i) => (
-            <div
-              key={item.id || i}
-              ref={(el) => {
-                cardRefs.current[i] = el;
-              }}
-              style={{ transformOrigin: "left center" }}
-              onPointerEnter={() => setHovering(true)}
-              onPointerLeave={() => setHovering(false)}
-              className="w-[min(420px,38vw)] min-w-[330px] shrink-0 will-change-transform"
-            >
-              <Exhibit item={item} index={i} />
-            </div>
-          ))}
-        </div>
-
-        <div className="relative mx-[4vw] mt-6 flex items-center gap-4">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-            Exhibits
-          </span>
-          <div className="relative h-px flex-1 overflow-hidden bg-border">
-            <div
-              ref={barRef}
-              className="absolute inset-0 origin-left will-change-transform"
-              style={{ transform: "scale3d(0, 1, 1)", background: ACCENT }}
-            />
-          </div>
-          <span
-            ref={hintRef}
-            className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground transition-opacity duration-200"
-          >
-            Scroll <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </span>
-        </div>
-
-        <div
-          ref={ringRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-20 h-16 w-16 -ml-8 -mt-8 rounded-full border-2 transition-[opacity,border-color] duration-200"
-          style={{
-            borderColor: ACCENT,
-            opacity: hovering ? 0.9 : 0.45,
-            transform: "translate3d(-100px, -100px, 0) scale(0.7)",
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-/* ───────── Mobile / tablet: sticky stacking cards ───────── */
-
-function MobileStack({ items }: { items: ProjectItem[] }) {
-  return (
-    <div className="relative mt-4 sm:mt-5 [--stack-step:2.6rem] [--stack-top:5.25rem]">
-      {items.map((item, i) => {
-        const isLast = i === items.length - 1;
-        const total = items.length;
-        const top = `calc(var(--stack-top) + min(${i} * var(--stack-step), ${i} * (26svh / ${Math.max(total - 1, 1)})))`;
-        return (
-          <div key={item.id || i} className={`sticky ${isLast ? "" : "mb-[10vh]"}`} style={{ top, zIndex: i + 1 }}>
-            <Reveal delay={Math.min(i * 0.05, 0.15)}>
-              <Exhibit item={item} index={i} />
-            </Reveal>
-          </div>
-        );
-      })}
-      <div aria-hidden="true" className="h-[6vh]" />
-    </div>
   );
 }
 
@@ -301,7 +54,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
 
   return (
     <article
-      className="group/ex relative flex h-full flex-col rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-6 text-card-foreground transition-[transform] duration-300 md:hover:-translate-y-1.5"
+      className="group/ex relative flex h-full flex-col rounded-2xl sm:rounded-3xl border border-border bg-secondary/40 p-4 sm:p-6 text-card-foreground transition-transform duration-300 md:hover:-translate-y-1.5"
       style={{ "--accent": ACCENT } as React.CSSProperties}
     >
       <span
@@ -318,7 +71,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
         <span className="truncate text-right">{item.subtitle}</span>
       </header>
 
-      <div className="mt-3 sm:mt-4 aspect-[16/10] overflow-hidden rounded-xl border border-border bg-secondary/50">
+      <div className="mt-3 sm:mt-4 aspect-[16/10] overflow-hidden rounded-xl border border-border bg-card">
         <Wireframe kind={visual} title={item.title} />
       </div>
 
@@ -327,7 +80,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
       </h3>
 
       {item.description && (
-        <p className="mt-2.5 line-clamp-3 sm:line-clamp-5 text-[13px] sm:text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2.5 line-clamp-4 text-[13px] sm:text-sm leading-relaxed text-muted-foreground">
           {item.description}
         </p>
       )}
@@ -337,7 +90,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
           {item.tech.map((t) => (
             <li
               key={t}
-              className="border border-border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 group-hover/ex:border-foreground/25"
+              className="rounded-md border border-border bg-card px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 group-hover/ex:border-foreground/25"
             >
               {t}
             </li>
@@ -364,7 +117,7 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
                 href={item.githubUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-border px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-secondary active:scale-95"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-secondary active:scale-95"
               >
                 <Github className="h-3.5 w-3.5" aria-hidden="true" />
                 Code
@@ -383,11 +136,10 @@ function Exhibit({ item, index }: { item: ProjectItem; index: number }) {
   );
 }
 
-/* ───────── GPU-composited Wireframe illustrations (0 KB Framer Motion!) ───────── */
+/* ───────── GPU-composited Wireframe illustrations ───────── */
 
 const line = "h-[3px] rounded-full bg-foreground/15";
-const panel =
-  "rounded-lg border border-foreground/[0.07] bg-card";
+const panel = "rounded-lg border border-foreground/[0.08] bg-card";
 const muted = (pct: number) => `color-mix(in oklab, var(--foreground) ${pct}%, transparent)`;
 
 function Logo({ title }: { title: string }) {
@@ -596,7 +348,6 @@ function Wireframe({ kind, title }: { kind: Exclude<ProjectVisual, "auto">; titl
     );
   }
 
-  // landing
   return (
     <div className="flex h-full p-[4.5%]">
       <div className={`${panel} flex flex-1 flex-col overflow-hidden`}>
