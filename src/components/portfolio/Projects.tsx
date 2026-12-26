@@ -433,15 +433,15 @@ function Exhibit({
       />
 
       <header className="relative z-10 flex items-center justify-between gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
-        <span className="inline-flex items-center gap-2 text-muted-foreground">
+        <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 text-muted-foreground">
           <span
-            className="h-1.5 w-1.5 rounded-full transition-transform duration-300 group-hover/ex:scale-125"
+            className="h-1.5 w-1.5 shrink-0 rounded-full transition-transform duration-300 group-hover/ex:scale-125"
             style={{ background: ACCENT }}
             aria-hidden="true"
           />
           Exhibit {number}
         </span>
-        <span className="truncate text-right text-foreground/85">{item.subtitle}</span>
+        <span className="min-w-0 truncate text-right text-foreground/85">{item.subtitle}</span>
       </header>
 
       <div
