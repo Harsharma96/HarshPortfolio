@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { SpiderWebBackground } from "./SpiderWebBackground";
 
 export function AmbientBackground() {
   const orb1Ref = useRef<HTMLDivElement | null>(null);
@@ -53,6 +54,8 @@ export function AmbientBackground() {
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
       aria-hidden="true"
     >
+      <SpiderWebBackground />
+
       <div
         ref={orb1Ref}
         style={{
