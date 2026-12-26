@@ -51,17 +51,8 @@ export function Certification() {
 
       {/* 2. Developer Mindset Card with GPU-composited rotating border beam */}
       <Reveal delay={0.08}>
-        <div className="group relative h-full w-full rounded-2xl sm:rounded-3xl p-[1px] select-none">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl opacity-45 group-hover:opacity-80 transition-opacity duration-500"
-            style={{
-              background:
-                "linear-gradient(135deg, rgba(255,255,255,0.45) 0%, transparent 40%, rgba(56,189,248,0.35) 100%)",
-            }}
-          />
-
-          <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-[#090a0f] p-4 sm:p-8 xl:p-12 text-white shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-colors duration-300 hover:border-white/30">
+        <div className="border-beam-ring group relative h-full w-full rounded-2xl sm:rounded-3xl p-[1px] select-none">
+          <div className="animate-float-subtle relative flex h-full flex-col justify-center overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-[#090a0f] p-4 sm:p-8 xl:p-12 text-white shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-colors duration-300 hover:border-white/30">
             {/* Soft radial aurora glows (zero expensive CSS blur filter) */}
             <div
               aria-hidden="true"

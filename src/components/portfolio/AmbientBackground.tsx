@@ -60,9 +60,9 @@ export function AmbientBackground() {
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Lightweight zero-JS subtle grid for mobile (crisp 120fps scrolling) */}
+      {/* Lightweight zero-JS gently drifting grid for mobile (crisp 120fps, 0% JS CPU) */}
       <div
-        className="absolute inset-0 md:hidden opacity-45"
+        className="absolute -inset-6 md:hidden opacity-45 animate-grid-drift"
         style={{
           backgroundImage:
             "linear-gradient(to right, rgba(100,116,139,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(100,116,139,0.12) 1px, transparent 1px)",

@@ -78,7 +78,7 @@ export function AvatarCard3D({ imgSrc, cutoutSrc, onError }: AvatarCard3DProps) 
   return (
     <div
       ref={containerRef}
-      className="group relative h-full w-full max-w-[380px] sm:max-w-none mx-auto min-h-[200px] xs:min-h-[230px] sm:min-h-[480px] lg:min-h-full rounded-[26px] sm:rounded-[36px] xl:rounded-[42px] p-1 sm:p-1.5 select-none"
+      className="border-beam-ring group relative h-full w-full max-w-[380px] sm:max-w-none mx-auto min-h-[200px] xs:min-h-[230px] sm:min-h-[480px] lg:min-h-full rounded-[26px] sm:rounded-[36px] xl:rounded-[42px] p-1 sm:p-1.5 select-none"
       style={{ perspective: 1200 }}
       onPointerEnter={(e) => {
         if (e.pointerType !== "mouse") return;
@@ -106,6 +106,8 @@ export function AvatarCard3D({ imgSrc, cutoutSrc, onError }: AvatarCard3DProps) 
       <div
         ref={cardRef}
         className={`relative h-full w-full rounded-[24px] sm:rounded-[34px] xl:rounded-[40px] overflow-hidden border flex items-center justify-center p-1.5 sm:p-4 transition-[transform,border-color,box-shadow] duration-300 ease-out ${
+          !isHovered ? "animate-float-card" : ""
+        } ${
           isHovered
             ? "bg-gradient-to-b from-[#0a0c12]/90 via-[#050609]/85 to-[#020305]/90 border-white/35 shadow-[0_25px_60px_rgba(0,0,0,0.45)]"
             : "bg-gradient-to-b from-[#0a0c12] via-[#050609] to-[#020305] border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
