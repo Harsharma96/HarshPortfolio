@@ -85,7 +85,8 @@ function ExhibitTrack({ items }: { items: ProjectItem[] }) {
     hoveringRef.current = hovering;
   }, [hovering]);
 
-  const entry = Math.max(0.5, items.length * ENTRY_PER_CARD) * layout.h;
+  const perCard = items.length >= 4 ? 0.24 : ENTRY_PER_CARD;
+  const entry = Math.max(0.5, items.length * perCard) * layout.h;
   const hold = HOLD_FACTOR * layout.h;
   const total = Math.max(1, entry + layout.distance + hold);
   const entryEnd = entry / total;
@@ -369,15 +370,15 @@ function MobileStack({ items }: { items: ProjectItem[] }) {
   }, [items.length]);
 
   return (
-    <div className="relative mt-4 sm:mt-5 [--stack-step:2.2rem] [--stack-top:5.15rem]">
+    <div className="relative mt-4 sm:mt-5 [--stack-step:1.9rem] [--stack-top:5rem]">
       {items.map((item, i) => {
         const isLast = i === items.length - 1;
         const total = items.length;
-        const top = `calc(var(--stack-top) + min(${i} * var(--stack-step), ${i} * (24svh / ${Math.max(total - 1, 1)})))`;
+        const top = `calc(var(--stack-top) + min(${i} * var(--stack-step), ${i} * (17svh / ${Math.max(total - 1, 1)})))`;
         return (
           <div
             key={item.id || i}
-            className={`sticky ${isLast ? "" : "mb-[8vh]"}`}
+            className={`sticky ${isLast ? "" : "mb-[6vh]"}`}
             style={{ top, zIndex: i + 1 }}
           >
             <div
