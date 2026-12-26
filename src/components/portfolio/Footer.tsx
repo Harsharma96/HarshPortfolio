@@ -1,37 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 export function Footer() {
   const { data } = usePortfolio();
-  const { hero, contact } = data;
+  const { contact } = data;
 
-  const brandName = (hero.name || "Harsh").trim();
   const wordmarkText = "HARSHARMA";
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
 
   return (
     <footer className="cv-auto pt-6 sm:pt-12 pb-5 sm:pb-10">
       <div
         data-gsap="footer-card"
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-4 pt-5 pb-4 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-4 py-5 sm:px-9 sm:py-10 lg:px-12 lg:py-12"
       >
-        {/* Top Row: Clean Email CTA Bar on Mobile, Editorial Open Layout on Desktop */}
+        {/* Top Row: Clean Email CTA + Location */}
         <div className="relative z-10 min-w-0">
-          <div className="flex items-center justify-between gap-3 sm:justify-start">
-            <p className="font-[family-name:var(--font-sans)] text-[11px] sm:text-xs font-medium text-white/55">
-              Say hello
-            </p>
-            <span className="inline-flex sm:hidden items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-              {hero.badgeText || "Available"}
-            </span>
-          </div>
+          <p className="font-[family-name:var(--font-sans)] text-[11px] sm:text-xs font-medium text-white/55">
+            Say hello
+          </p>
 
           <a
             href={`mailto:${contact.email}`}
@@ -50,15 +39,11 @@ export function Footer() {
             </span>
           </a>
 
-          <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] sm:text-xs">
-            <span className="hidden sm:inline-flex items-center gap-2 font-semibold text-white/90">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-              {hero.badgeText || "Available for opportunities"}
-            </span>
-            <span className="text-white/50">
-              {contact.location || "Building worldwide"}
-            </span>
-          </div>
+          {contact.location && (
+            <p className="mt-3 sm:mt-4 text-[11px] sm:text-xs text-white/50">
+              {contact.location}
+            </p>
+          )}
         </div>
 
         {/* Hairline Divider */}
@@ -69,27 +54,6 @@ export function Footer() {
 
         {/* Monumental Full-Width Clean Wordmark + Cinematic Mouse Spotlight */}
         <CinematicWordmark name={wordmarkText} />
-
-        {/* Bottom Hairline Bar (clean single row, zero overlap!) */}
-        <div className="relative z-10 border-t border-white/10 pt-3.5 sm:pt-4 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-white/55">
-          <p className="min-w-0 truncate">
-            © {new Date().getFullYear()} {brandName}
-            <span className="hidden sm:inline">. {hero.role || ".NET Developer"} Portfolio.</span>
-          </p>
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label="Back to top"
-            className="group shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 font-semibold text-white/90 transition-colors duration-200 hover:border-[var(--accent-a)]/50 hover:text-white cursor-pointer active:scale-95"
-          >
-            <span>Back to top</span>
-            <ArrowUp
-              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
       </div>
     </footer>
   );
