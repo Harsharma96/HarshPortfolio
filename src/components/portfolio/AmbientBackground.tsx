@@ -85,45 +85,43 @@ export function AmbientBackground() {
   }, []);
 
   return (
-    <>
-      <div
-        className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
-        aria-hidden="true"
-      >
-        {/* Only mounts (and downloads chunk) on desktop after TBT window */}
-        {mountJaal && <InteractiveJaalBackground />}
-
-        <div
-          ref={orb1Ref}
-          style={{
-            background:
-              "radial-gradient(circle, var(--accent-a-soft) 0%, transparent 70%)",
-          }}
-          className="absolute -top-[18%] left-[5%] h-[460px] w-[460px] md:h-[640px] md:w-[640px] rounded-full transition-[background] duration-500"
-        />
-
-        <div
-          ref={orb2Ref}
-          style={{
-            background:
-              "radial-gradient(circle, var(--accent-b-soft) 0%, transparent 70%)",
-          }}
-          className="absolute top-[28%] -right-[12%] h-[460px] w-[460px] md:h-[660px] md:w-[660px] rounded-full transition-[background] duration-500"
-        />
-
-        <div
-          ref={orb3Ref}
-          style={{
-            background:
-              "radial-gradient(circle, var(--accent-c-soft) 0%, transparent 70%)",
-          }}
-          className="absolute bottom-[0%] left-[15%] h-[460px] w-[460px] md:h-[620px] md:w-[620px] rounded-full transition-[background] duration-500"
-        />
-      </div>
-
-      {/* Desktop silky multi-color flowing cursor ribbon (zero mobile download, zero TBT) */}
+    <div
+      className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
+      aria-hidden="true"
+    >
+      {/* Minimalist ambient color flow behind cards & jaal (desktop only, zero TBT) */}
       {mountJaal && <MouseColorFlow />}
-    </>
+
+      {/* Only mounts (and downloads chunk) on desktop after TBT window */}
+      {mountJaal && <InteractiveJaalBackground />}
+
+      <div
+        ref={orb1Ref}
+        style={{
+          background:
+            "radial-gradient(circle, var(--accent-a-soft) 0%, transparent 70%)",
+        }}
+        className="absolute -top-[18%] left-[5%] h-[460px] w-[460px] md:h-[640px] md:w-[640px] rounded-full transition-[background] duration-500"
+      />
+
+      <div
+        ref={orb2Ref}
+        style={{
+          background:
+            "radial-gradient(circle, var(--accent-b-soft) 0%, transparent 70%)",
+        }}
+        className="absolute top-[28%] -right-[12%] h-[460px] w-[460px] md:h-[660px] md:w-[660px] rounded-full transition-[background] duration-500"
+      />
+
+      <div
+        ref={orb3Ref}
+        style={{
+          background:
+            "radial-gradient(circle, var(--accent-c-soft) 0%, transparent 70%)",
+        }}
+        className="absolute bottom-[0%] left-[15%] h-[460px] w-[460px] md:h-[620px] md:w-[620px] rounded-full transition-[background] duration-500"
+      />
+    </div>
   );
 }
 

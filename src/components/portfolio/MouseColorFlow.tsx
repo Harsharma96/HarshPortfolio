@@ -2,10 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-interface TrailPoint {
+interface ColorBloom {
   x: number;
   y: number;
+  radius: number;
+  maxRadius: number;
   age: number;
+  maxAge: number;
   hue: number;
   vx: number;
   vy: number;
@@ -32,20 +35,25 @@ export function MouseColorFlow() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let width = 0;
     let height = 0;
+    let dpr = 1;
     let rafId: number | null = null;
     let lastX = -999;
     let lastY = -999;
+    let smoothX = -999;
+    let smoothY = -999;
+    let targetX = -999;
+    let targetY = -999;
     let huePos = 0;
+    let pointerActive = false;
 
-    const points: TrailPoint[] = [];
-    const MAX_POINTS = 34;
-    const MAX_AGE = 26;
+    const blooms: ColorBloom[] = [];
+    const MAX_BLOOMS = 18;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Half-res backing store for velvety smooth gradients & ultra-low GPU cost
+      dpr = Math.min(window.devicePixelRatio || 1, 1);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
@@ -69,70 +77,61 @@ export function MouseColorFlow() {
       rafId = null;
       ctx.clearRect(0, 0, width, height);
 
-      if (points.length === 0) return;
-
       const isDark = document.documentElement.classList.contains("dark");
-      const baseAlpha = isDark ? 0.42 : 0.34;
-      const lightness = isDark ? 64 : 52;
+      const lightness = isDark ? 58 : 54;
+      const sat = isDark ? 82 : 76;
 
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-
-      // Draw smooth tapered multi-color ribbon segments (zero shadowBlur, pure GPU 2D stroke)
-      for (let i = 1; i < points.length; i++) {
-        const prev = points[i - 1];
-        const curr = points[i];
-        const life = 1 - curr.age / MAX_AGE;
-        if (life <= 0) continue;
-
-        const progress = i / points.length;
-        const speed = Math.min(18, Math.hypot(curr.vx, curr.vy));
-        const strokeWidth = Math.max(1.2, (2 + speed * 0.24) * life * (0.4 + progress * 0.6));
-
-        const midX = (prev.x + curr.x) * 0.5;
-        const midY = (prev.y + curr.y) * 0.5;
-
+      // Primary soft ambient halo smoothly trailing cursor in background
+      if (pointerActive && targetX > -100) {
+        smoothX += (targetX - smoothX) * 0.1;
+        smoothY += (targetY - smoothY) * 0.1;
+        const primaryHue = getFlowHue(huePos);
+        const r = 240;
+        const g = ctx.createRadialGradient(smoothX, smoothY, 0, smoothX, smoothY, r);
+        g.addColorStop(0, `hsla(${primaryHue.toFixed(1)}, ${sat}%, ${lightness}%, ${isDark ? 0.16 : 0.11})`);
+        g.addColorStop(0.45, `hsla(${((primaryHue + 28) % 360).toFixed(1)}, ${sat}%, ${lightness}%, ${isDark ? 0.07 : 0.05})`);
+        g.addColorStop(1, `hsla(${primaryHue.toFixed(1)}, ${sat}%, ${lightness}%, 0)`);
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.moveTo(prev.x, prev.y);
-        ctx.quadraticCurveTo(midX, midY, curr.x, curr.y);
-        ctx.strokeStyle = `hsla(${curr.hue.toFixed(1)}, 88%, ${lightness}%, ${(life * baseAlpha).toFixed(3)})`;
-        ctx.lineWidth = strokeWidth;
-        ctx.stroke();
-
-        // Crisp slender bright inner core filament for flowing silk look
-        if (life > 0.35) {
-          ctx.beginPath();
-          ctx.moveTo(prev.x, prev.y);
-          ctx.lineTo(curr.x, curr.y);
-          ctx.strokeStyle = `hsla(${((curr.hue + 14) % 360).toFixed(1)}, 96%, ${isDark ? 78 : 60}%, ${(life * 0.5).toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.8, strokeWidth * 0.36);
-          ctx.stroke();
-        }
-      }
-
-      // Soft colored tip bead right at cursor head
-      const head = points[points.length - 1];
-      if (head && head.age < MAX_AGE * 0.6) {
-        const headLife = 1 - head.age / (MAX_AGE * 0.6);
-        const r = 10 + headLife * 6;
-        const grad = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, r);
-        grad.addColorStop(0, `hsla(${head.hue.toFixed(1)}, 92%, ${isDark ? 70 : 56}%, ${(headLife * 0.35).toFixed(3)})`);
-        grad.addColorStop(1, `hsla(${head.hue.toFixed(1)}, 92%, ${isDark ? 70 : 56}%, 0)`);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, r, 0, Math.PI * 2);
+        ctx.arc(smoothX, smoothY, r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Age & prune points
-      for (let i = points.length - 1; i >= 0; i--) {
-        points[i].age += 1;
-        if (points[i].age >= MAX_AGE) {
-          points.splice(i, 1);
+      // Drifting watercolor color blooms left behind cursor path
+      for (let i = blooms.length - 1; i >= 0; i--) {
+        const b = blooms[i];
+        b.age += 1;
+        if (b.age >= b.maxAge) {
+          blooms.splice(i, 1);
+          continue;
         }
+
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vx *= 0.96;
+        b.vy *= 0.96;
+
+        const t = b.age / b.maxAge;
+        const fade = Math.sin(t * Math.PI) * (1 - t * 0.35);
+        b.radius = b.maxRadius * (0.45 + 0.55 * Math.min(1, t * 1.6));
+
+        const alpha = fade * (isDark ? 0.14 : 0.09);
+        const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.radius);
+        grad.addColorStop(0, `hsla(${b.hue.toFixed(1)}, ${sat}%, ${lightness}%, ${alpha.toFixed(4)})`);
+        grad.addColorStop(0.55, `hsla(${((b.hue + 18) % 360).toFixed(1)}, ${sat}%, ${lightness}%, ${(alpha * 0.38).toFixed(4)})`);
+        grad.addColorStop(1, `hsla(${b.hue.toFixed(1)}, ${sat}%, ${lightness}%, 0)`);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      if (points.length > 0) {
+      const needsMore =
+        blooms.length > 0 ||
+        (pointerActive && (Math.abs(targetX - smoothX) > 0.6 || Math.abs(targetY - smoothY) > 0.6));
+
+      if (needsMore) {
         rafId = requestAnimationFrame(draw);
       }
     };
@@ -141,19 +140,36 @@ export function MouseColorFlow() {
       if (e.pointerType !== "mouse") return;
       const x = e.clientX;
       const y = e.clientY;
+
+      if (!pointerActive) {
+        pointerActive = true;
+        smoothX = x;
+        smoothY = y;
+      }
+      targetX = x;
+      targetY = y;
+
       const vx = lastX < -100 ? 0 : x - lastX;
       const vy = lastY < -100 ? 0 : y - lastY;
       const dist = Math.hypot(vx, vy);
 
-      if (dist < 2.5 && points.length > 0) return;
+      if (dist >= 22 || blooms.length === 0) {
+        lastX = x;
+        lastY = y;
+        huePos = (huePos + 0.18) % HUES.length;
 
-      lastX = x;
-      lastY = y;
-      huePos = (huePos + Math.min(0.14, 0.03 + dist * 0.0022)) % HUES.length;
-
-      points.push({ x, y, age: 0, hue: getFlowHue(huePos), vx, vy });
-      if (points.length > MAX_POINTS) {
-        points.shift();
+        blooms.push({
+          x,
+          y,
+          radius: 80,
+          maxRadius: 190 + Math.min(110, dist * 1.4),
+          age: 0,
+          maxAge: 95,
+          hue: getFlowHue(huePos),
+          vx: vx * 0.04,
+          vy: vy * 0.04,
+        });
+        if (blooms.length > MAX_BLOOMS) blooms.shift();
       }
 
       if (rafId === null) {
@@ -162,8 +178,11 @@ export function MouseColorFlow() {
     };
 
     const onPointerLeave = () => {
+      pointerActive = false;
       lastX = -999;
       lastY = -999;
+      targetX = -999;
+      targetY = -999;
     };
 
     resize();
@@ -183,7 +202,7 @@ export function MouseColorFlow() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-[90] pointer-events-none select-none"
+      className="absolute inset-0 pointer-events-none select-none"
     />
   );
 }
