@@ -33,6 +33,17 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       }
     };
 
+    // Minimalist curated 3D text palettes — every click gets a distinct refined color
+    const popPalettes = [
+      { c: "#f43f5e", d1: "#9f1239", d2: "#701a2d", d3: "#4c0519" }, // Rose
+      { c: "#38bdf8", d1: "#0369a1", d2: "#075985", d3: "#0c4a6e" }, // Sky
+      { c: "#34d399", d1: "#047857", d2: "#065f46", d3: "#064e3b" }, // Emerald
+      { c: "#fbbf24", d1: "#b45309", d2: "#92400e", d3: "#78350f" }, // Amber
+      { c: "#a78bfa", d1: "#6d28d9", d2: "#5b21b6", d3: "#4c1d95" }, // Iris
+      { c: "#fb923c", d1: "#c2410c", d2: "#9a3412", d3: "#7c2d12" }, // Coral
+    ];
+    let colorIdx = 0;
+
     const textPopTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
     const handleTextClick = (e: MouseEvent) => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -47,7 +58,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       if (
         el.closest("input, textarea, select, [data-gsap='footer-wordmark'], .fill-heading-solid") ||
         el.closest("button.bg-primary, a.bg-primary") ||
-        el.children.length > 0 && !el.textContent?.trim()
+        (el.children.length > 0 && !el.textContent?.trim())
       ) {
         return;
       }
@@ -56,6 +67,13 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         (n) => n.nodeType === Node.TEXT_NODE && Boolean(n.textContent?.trim())
       );
       if (!hasDirectText) return;
+
+      const palette = popPalettes[colorIdx % popPalettes.length];
+      colorIdx += 1;
+      el.style.setProperty("--pop-c", palette.c);
+      el.style.setProperty("--pop-d1", palette.d1);
+      el.style.setProperty("--pop-d2", palette.d2);
+      el.style.setProperty("--pop-d3", palette.d3);
 
       const prev = textPopTimers.get(el);
       if (prev) clearTimeout(prev);
@@ -66,6 +84,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         el,
         setTimeout(() => {
           el.classList.remove("sunset-text-pop");
+          el.style.removeProperty("--pop-c");
+          el.style.removeProperty("--pop-d1");
+          el.style.removeProperty("--pop-d2");
+          el.style.removeProperty("--pop-d3");
           textPopTimers.delete(el);
         }, 900)
       );
