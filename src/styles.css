@@ -215,6 +215,49 @@
   }
 }
 
+/* Pure CSS GPU-composited heading reveal: outline fills solid left-to-right on scroll */
+@keyframes heading-fill-scroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+/* Gentle LCP-safe hero word settle (stays opacity: 1 so LCP is instant!) */
+@keyframes hero-word-settle {
+  from {
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-word-anim {
+  animation: hero-word-settle 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fill-heading-solid {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fill-heading-solid[data-filled="true"] {
+  clip-path: inset(0 0% 0 0);
+}
+
+@supports (animation-timeline: view()) {
+  .fill-heading-solid {
+    clip-path: inset(0 0% 0 0);
+    transition: none;
+    animation: heading-fill-scroll linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 42%;
+  }
+}
+
 /* Skip off-screen layout/paint with realistic intrinsic height for smooth mobile scroll */
 .cv-auto {
   content-visibility: auto;
@@ -222,6 +265,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-word-anim {
+    animation: none !important;
+  }
+  .fill-heading-solid {
+    animation: none !important;
+    transition: none !important;
+    clip-path: none !important;
+  }
   html {
     scroll-behavior: auto;
   }

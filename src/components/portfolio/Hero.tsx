@@ -67,7 +67,8 @@ export function Hero() {
                   {words.map((w, i) => (
                     <span
                       key={`${w}-${i}`}
-                      className={`mr-1 sm:mr-3 inline-block transition-transform duration-200 hover:-translate-y-0.5 ${
+                      style={{ animationDelay: `${i * 75}ms` }}
+                      className={`hero-word-anim mr-1 sm:mr-3 inline-block transition-transform duration-200 hover:-translate-y-0.5 ${
                         w.includes("Harsh")
                           ? "bg-gradient-to-r from-foreground via-foreground/90 to-primary/80 bg-clip-text text-transparent"
                           : ""

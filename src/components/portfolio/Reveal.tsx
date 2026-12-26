@@ -35,7 +35,6 @@ export function Reveal({
           observer.disconnect();
         }
       },
-      // Trigger slightly BEFORE entering viewport so mobile feels instant, never late
       { threshold: 0.01, rootMargin: "140px 0px" }
     );
 
@@ -43,7 +42,6 @@ export function Reveal({
     return () => observer.disconnect();
   }, []);
 
-  // Cap stagger delay so cards never feel sluggish on fast mobile scrolls
   const cappedDelay = Math.min(Math.round(delay * 600), 120);
 
   return (
@@ -51,9 +49,7 @@ export function Reveal({
       ref={ref}
       style={cappedDelay > 0 && !visible ? { transitionDelay: `${cappedDelay}ms` } : undefined}
       className={`transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        visible
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-2.5"
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2.5"
       } ${className}`}
     >
       {children}
@@ -111,6 +107,12 @@ export function Label({ children }: { children: ReactNode }) {
   );
 }
 
+const HEADING_TEXT =
+  "font-[family-name:var(--font-display)] text-2xl sm:text-4xl lg:text-5xl font-bold uppercase leading-[1.02] tracking-tight";
+
+// Outline → solid left-to-right scroll fill animation.
+// Runs 100% off-main-thread via CSS scroll-driven animation (`animation-timeline: view()`),
+// with a lightweight IntersectionObserver fallback for older browsers.
 export function FillHeading({
   children,
   className = "",
@@ -118,12 +120,63 @@ export function FillHeading({
   children: ReactNode;
   className?: string;
 }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [filled, setFilled] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    // Skip fallback observer when native CSS scroll-driven animation is supported
+    if (
+      typeof CSS !== "undefined" &&
+      CSS.supports &&
+      CSS.supports("animation-timeline: view()")
+    ) {
+      return;
+    }
+
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setFilled(true);
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setFilled(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
+    );
+
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <h2
-      className={`font-[family-name:var(--font-display)] text-2xl sm:text-4xl lg:text-5xl font-bold uppercase leading-[1.02] tracking-tight ${className}`}
-    >
-      {children}
-    </h2>
+    <div ref={ref} className={`relative w-fit ${className}`}>
+      <h2
+        className={HEADING_TEXT}
+        style={{
+          WebkitTextFillColor: "transparent",
+          WebkitTextStroke: "1.5px color-mix(in oklab, currentColor 45%, transparent)",
+        }}
+      >
+        {children}
+      </h2>
+      <span
+        aria-hidden="true"
+        data-filled={filled ? "true" : "false"}
+        className={`fill-heading-solid absolute inset-0 block pointer-events-none ${HEADING_TEXT}`}
+      >
+        {children}
+      </span>
+    </div>
   );
 }
 
