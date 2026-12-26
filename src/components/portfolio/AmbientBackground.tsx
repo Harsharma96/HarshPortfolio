@@ -1,12 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
-
-const InteractiveJaalBackground = dynamic(
-  () => import("./InteractiveJaalBackground").then((m) => m.InteractiveJaalBackground),
-  { ssr: false }
-);
 
 export function AmbientBackground() {
   const orb1Ref = useRef<HTMLDivElement | null>(null);
@@ -14,7 +8,6 @@ export function AmbientBackground() {
   const orb3Ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    // Keep orbs static on touch/mobile devices & reduced-motion for silky 60/120fps scrolling
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
@@ -60,21 +53,6 @@ export function AmbientBackground() {
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Lightweight zero-JS gently drifting grid for mobile (crisp 120fps, 0% JS CPU) */}
-      <div
-        className="absolute -inset-6 md:hidden opacity-45 animate-grid-drift"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(100,116,139,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(100,116,139,0.12) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-
-      {/* Full interactive Jaal canvas (desktop only) */}
-      <div className="hidden md:block absolute inset-0">
-        <InteractiveJaalBackground />
-      </div>
-
       <div
         ref={orb1Ref}
         style={{
