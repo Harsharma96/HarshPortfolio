@@ -16,35 +16,35 @@ export function Footer() {
   };
 
   return (
-    <footer className="cv-auto mt-8 sm:mt-12 pb-6 sm:pb-10">
+    <footer className="cv-auto mt-6 sm:mt-12 pb-5 sm:pb-10">
       <div
         data-gsap="footer-card"
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-5 pt-7 pb-5 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"
+        className="relative overflow-hidden rounded-[22px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-4 pt-6 pb-4 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"
       >
-        {/* Top Row: Clean Email + Availability */}
+        {/* Top Row: Clean Email + Availability (Single crisp line on mobile!) */}
         <div className="relative z-10 min-w-0">
-          <p className="font-[family-name:var(--font-sans)] text-xs font-medium text-white/55">
+          <p className="font-[family-name:var(--font-sans)] text-[11px] sm:text-xs font-medium text-white/55">
             Say hello
           </p>
 
           <a
             href={`mailto:${contact.email}`}
             data-gsap="footer-email"
-            className="group mt-2.5 inline-flex max-w-full flex-wrap items-center gap-2.5 sm:gap-3.5"
+            className="group mt-2 sm:mt-2.5 flex w-full max-w-full items-center justify-between sm:justify-start gap-2 sm:gap-3.5"
           >
-            <span className="break-all font-[family-name:var(--font-sans)] text-xl xs:text-2xl sm:text-3xl lg:text-[2.35rem] xl:text-[2.75rem] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-white/85">
+            <span className="min-w-0 truncate sm:overflow-visible font-[family-name:var(--font-sans)] text-[clamp(0.95rem,4.7vw,1.35rem)] sm:text-3xl lg:text-[2.35rem] xl:text-[2.75rem] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-white/85">
               {contact.email}
             </span>
             <span
               style={{ background: "var(--accent-a)" }}
-              className="grid h-9 w-9 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-full text-[#090a0f] transition-transform duration-300 ease-out group-hover:scale-110 group-hover:translate-x-1"
+              className="grid h-8 w-8 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-full text-[#090a0f] transition-transform duration-300 ease-out group-hover:scale-110 group-hover:translate-x-1"
               aria-hidden="true"
             >
-              <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-0.5" />
+              <ArrowRight className="h-3.5 w-3.5 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-0.5" />
             </span>
           </a>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+          <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] sm:text-xs">
             <span className="inline-flex items-center gap-2 font-semibold text-white/90">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
               {hero.badgeText || "Available for opportunities"}
@@ -57,24 +57,25 @@ export function Footer() {
 
         {/* Hairline Divider */}
         <div
-          className="relative z-10 mt-6 sm:mt-8 border-t border-white/12"
+          className="relative z-10 mt-5 sm:mt-8 border-t border-white/12"
           aria-hidden="true"
         />
 
         {/* Monumental Full-Width Clean Wordmark + Cinematic Mouse Spotlight */}
         <CinematicWordmark name={wordmarkText} />
 
-        {/* Bottom Hairline Bar */}
-        <div className="relative z-10 border-t border-white/12 pt-3.5 sm:pt-4 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
-          <p>
-            © {new Date().getFullYear()} {brandName}. {hero.role || ".NET Developer"} Portfolio.
+        {/* Bottom Hairline Bar (single clean row on mobile & desktop) */}
+        <div className="relative z-10 border-t border-white/12 pt-3.5 sm:pt-4 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-white/55">
+          <p className="min-w-0 truncate">
+            © {new Date().getFullYear()} {brandName}
+            <span className="hidden sm:inline">. {hero.role || ".NET Developer"} Portfolio.</span>
           </p>
 
           <button
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="group inline-flex items-center gap-1.5 font-semibold text-white/80 transition-colors duration-200 hover:text-white cursor-pointer"
+            className="group shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 font-semibold text-white/85 transition-colors duration-200 hover:border-white/30 hover:text-white cursor-pointer active:scale-95"
           >
             <span>Back to top</span>
             <ArrowUp
@@ -185,7 +186,7 @@ function CinematicWordmark({ name }: { name: string }) {
     "block whitespace-nowrap uppercase font-[family-name:var(--font-sans)] font-extrabold leading-[1.08] tracking-[-0.045em] px-[0.06em]";
 
   const fontSizeStyle: React.CSSProperties = {
-    fontSize: "clamp(2.4rem, 14.2cqw, 16rem)",
+    fontSize: "clamp(1.95rem, 14.5cqw, 16rem)",
   };
 
   return (
@@ -196,7 +197,7 @@ function CinematicWordmark({ name }: { name: string }) {
       onPointerLeave={handlePointerLeave}
       onClick={handleClick}
       role="presentation"
-      className="relative z-10 w-full flex flex-col items-center justify-center py-3 sm:py-5 lg:py-6 select-none cursor-pointer overflow-visible"
+      className="relative z-10 w-full flex flex-col items-center justify-center py-2.5 sm:py-5 lg:py-6 select-none cursor-pointer overflow-visible"
       style={{ containerType: "inline-size" }}
     >
       <div
