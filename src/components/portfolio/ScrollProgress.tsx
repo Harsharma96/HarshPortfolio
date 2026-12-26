@@ -9,6 +9,21 @@ export function ScrollProgress() {
   const percentRef = useRef<HTMLSpanElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [footerInView, setFooterInView] = useState(false);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setFooterInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(footer);
+    return () => io.disconnect();
+  }, []);
 
   const radius = 18;
   const circumference = 2 * Math.PI * radius;
@@ -95,7 +110,7 @@ export function ScrollProgress() {
 
       <div
         className={`fixed bottom-5 right-4 sm:bottom-7 sm:right-7 z-50 transition-[opacity,transform] duration-200 ease-out ${
-          showScrollTop
+          showScrollTop && !footerInView
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
             : "opacity-0 scale-90 translate-y-3 pointer-events-none"
         }`}
@@ -104,7 +119,7 @@ export function ScrollProgress() {
           ref={buttonRef}
           type="button"
           onClick={scrollToTop}
-          tabIndex={showScrollTop ? 0 : -1}
+          tabIndex={showScrollTop && !footerInView ? 0 : -1}
           title="Scroll to top"
           aria-label="Scroll back to top"
           className="group relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-border/80 bg-card text-foreground transition-transform duration-150 hover:scale-105 active:scale-95 hover:border-primary/60 cursor-pointer"

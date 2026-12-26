@@ -19,20 +19,26 @@ export function Footer() {
     <footer className="cv-auto pt-6 sm:pt-12 pb-5 sm:pb-10">
       <div
         data-gsap="footer-card"
-        className="relative overflow-hidden rounded-[22px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-4 pt-6 pb-4 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] border border-white/10 bg-[#0b0c0f] text-white px-4 pt-5 pb-4 sm:px-9 sm:pt-10 sm:pb-6 lg:px-12 lg:pt-12"
       >
-        {/* Top Row: Clean Email + Availability (Single crisp line on mobile!) */}
+        {/* Top Row: Clean Email CTA Bar on Mobile, Editorial Open Layout on Desktop */}
         <div className="relative z-10 min-w-0">
-          <p className="font-[family-name:var(--font-sans)] text-[11px] sm:text-xs font-medium text-white/55">
-            Say hello
-          </p>
+          <div className="flex items-center justify-between gap-3 sm:justify-start">
+            <p className="font-[family-name:var(--font-sans)] text-[11px] sm:text-xs font-medium text-white/55">
+              Say hello
+            </p>
+            <span className="inline-flex sm:hidden items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+              {hero.badgeText || "Available"}
+            </span>
+          </div>
 
           <a
             href={`mailto:${contact.email}`}
             data-gsap="footer-email"
-            className="group mt-2 sm:mt-2.5 flex w-full max-w-full items-center justify-between sm:justify-start gap-2 sm:gap-3.5"
+            className="group mt-3 sm:mt-2.5 flex w-full sm:w-auto max-w-full items-center justify-between sm:justify-start gap-2.5 sm:gap-3.5 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 transition-colors duration-200 hover:border-[var(--accent-a)]/50 active:scale-[0.99] sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
           >
-            <span className="min-w-0 truncate sm:overflow-visible font-[family-name:var(--font-sans)] text-[clamp(0.95rem,4.7vw,1.35rem)] sm:text-3xl lg:text-[2.35rem] xl:text-[2.75rem] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-white/85">
+            <span className="min-w-0 truncate sm:overflow-visible font-[family-name:var(--font-sans)] text-[clamp(0.88rem,4.3vw,1.25rem)] sm:text-3xl lg:text-[2.35rem] xl:text-[2.75rem] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-white/85">
               {contact.email}
             </span>
             <span
@@ -45,7 +51,7 @@ export function Footer() {
           </a>
 
           <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] sm:text-xs">
-            <span className="inline-flex items-center gap-2 font-semibold text-white/90">
+            <span className="hidden sm:inline-flex items-center gap-2 font-semibold text-white/90">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
               {hero.badgeText || "Available for opportunities"}
             </span>
@@ -57,15 +63,15 @@ export function Footer() {
 
         {/* Hairline Divider */}
         <div
-          className="relative z-10 mt-5 sm:mt-8 border-t border-white/12"
+          className="relative z-10 mt-5 sm:mt-8 border-t border-white/10"
           aria-hidden="true"
         />
 
         {/* Monumental Full-Width Clean Wordmark + Cinematic Mouse Spotlight */}
         <CinematicWordmark name={wordmarkText} />
 
-        {/* Bottom Hairline Bar (single clean row on mobile & desktop) */}
-        <div className="relative z-10 border-t border-white/12 pt-3.5 sm:pt-4 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-white/55">
+        {/* Bottom Hairline Bar (clean single row, zero overlap!) */}
+        <div className="relative z-10 border-t border-white/10 pt-3.5 sm:pt-4 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-white/55">
           <p className="min-w-0 truncate">
             © {new Date().getFullYear()} {brandName}
             <span className="hidden sm:inline">. {hero.role || ".NET Developer"} Portfolio.</span>
@@ -75,7 +81,7 @@ export function Footer() {
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="group shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 font-semibold text-white/85 transition-colors duration-200 hover:border-white/30 hover:text-white cursor-pointer active:scale-95"
+            className="group shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 font-semibold text-white/90 transition-colors duration-200 hover:border-[var(--accent-a)]/50 hover:text-white cursor-pointer active:scale-95"
           >
             <span>Back to top</span>
             <ArrowUp
