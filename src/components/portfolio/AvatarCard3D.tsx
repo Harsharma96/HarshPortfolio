@@ -146,7 +146,7 @@ export function AvatarCard3D({ imgSrc, cutoutSrc, onError }: AvatarCard3DProps) 
                   height={429}
                   fetchPriority="high"
                   loading="eager"
-                  decoding="async"
+                  decoding="sync"
                   draggable={false}
                   className="w-full h-full object-contain object-center select-none pointer-events-none"
                 />
@@ -159,7 +159,7 @@ export function AvatarCard3D({ imgSrc, cutoutSrc, onError }: AvatarCard3DProps) 
                 height={429}
                 fetchPriority="high"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
                 onError={onError}
                 draggable={false}
                 className="relative z-10 w-full h-full object-contain object-center select-none pointer-events-none"

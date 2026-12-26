@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { AmbientBackground } from "@/components/portfolio/AmbientBackground";
@@ -19,13 +20,27 @@ export default function HomePage() {
       <Navbar />
       <main className="relative mx-auto w-full max-w-[1780px] 2xl:max-w-[1920px] px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12">
         <Hero />
-        <About />
-        <Skills />
-        <Activity />
-        <Projects />
-        <Certification />
-        <Contact />
-        <Footer />
+        <Suspense fallback={null}>
+          <About />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Skills />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Activity />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Projects />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Certification />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Contact />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </main>
     </SmoothScroll>
   );
