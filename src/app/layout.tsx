@@ -119,7 +119,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("harsh_theme");if(t==="light"){document.documentElement.classList.remove("dark");}else{document.documentElement.classList.add("dark");}document.documentElement.dataset.accent="sunset";}catch(e){}})();`,
+            __html: `(function(){try{document.documentElement.classList.add("dark");document.documentElement.dataset.accent="sunset";localStorage.removeItem("harsh_theme");localStorage.removeItem("harsh_accent");}catch(e){}})();`,
           }}
         />
         <link

@@ -1,26 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
-
-const THEME_KEY = "harsh_theme";
 
 export function ThemeSwitcher() {
   const [dark, setDark] = useState(true);
 
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
-
   const toggleDark = () => {
     const next = !dark;
     setDark(next);
+    // Session-only toggle: every fresh page open always starts in dark mode
     document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
-    } catch {
-      // ignore
-    }
   };
 
   return (
