@@ -240,7 +240,16 @@
   animation: wire-progress-slide 4.5s ease-in-out infinite;
 }
 
-/* 100% GPU-composited rotating border beam (zero CPU paint, zero @property repaint) */
+@keyframes border-glow-pulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Lightweight GPU-only glowing border rim (zero conic-gradient texture raster cost) */
 .border-beam-ring {
   position: relative;
   overflow: hidden;
@@ -249,18 +258,16 @@
 .border-beam-ring::before {
   content: "";
   position: absolute;
-  inset: -45%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    rgba(255, 255, 255, 0.55) 55deg,
-    transparent 110deg,
-    rgba(56, 189, 248, 0.35) 235deg,
-    transparent 300deg
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    transparent 35%,
+    transparent 65%,
+    rgba(56, 189, 248, 0.45) 100%
   );
   pointer-events: none;
-  will-change: transform;
-  animation: border-beam-rotate 16s linear infinite;
+  animation: border-glow-pulse 4.5s ease-in-out infinite;
 }
 
 /* Pure CSS GPU-composited heading reveal: outline fills solid left-to-right on scroll */
