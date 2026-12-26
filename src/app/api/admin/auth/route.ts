@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Harsh@9675";
-// SHA-256 hash of "Harsh@9675"
-const AUTH_TOKEN = "bbf30c70edfabaa2b35e7da106ad810724e4e3baebb45049a10b2990a66d55dd";
+import { ADMIN_AUTH_TOKEN, ADMIN_PASSWORD, isAdminAuthenticated } from "@/lib/adminAuth";
 
 export async function POST(req: Request) {
   try {
@@ -20,7 +17,7 @@ export async function POST(req: Request) {
     if (password === ADMIN_PASSWORD) {
       // Set secure HTTP-only cookie
       const cookieStore = await cookies();
-      cookieStore.set("admin_session", AUTH_TOKEN, {
+      cookieStore.set("admin_session", ADMIN_AUTH_TOKEN, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
@@ -30,7 +27,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         success: true,
-        token: AUTH_TOKEN,
+        token: ADMIN_AUTH_TOKEN,
         message: "Authenticated successfully",
       });
     }
@@ -48,11 +45,8 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  const cookieStore = await cookies();
-  const session = cookieStore.get("admin_session");
-
-  if (session && session.value === AUTH_TOKEN) {
-    return NextResponse.json({ authenticated: true, token: AUTH_TOKEN });
+  if (await isAdminAuthenticated()) {
+    return NextResponse.json({ authenticated: true, token: ADMIN_AUTH_TOKEN });
   }
 
   return NextResponse.json({ authenticated: false }, { status: 401 });

@@ -338,3 +338,69 @@ export function normalizeProjectSection(raw: unknown): PortfolioData["project"] 
     items,
   };
 }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mergeWithDefaults(parsed: any): PortfolioData {
+  if (!parsed || typeof parsed !== "object") return defaultPortfolioData;
+
+  const legacyAvatars = new Set([
+    "/harsh-avatar.jpg",
+    "/harsh-avatar.png",
+    "/harsh-frame.png",
+    "/white-wall-bg.png",
+    "/harsh-3d-model.png",
+    "/harsh-3d-model.webp",
+  ]);
+  const legacyCutouts = new Set([
+    "/harsh-avatar-man.png",
+    "/harsh-3d-character.png",
+    "/harsh-3d-model.png",
+    "/harsh-3d-model.webp",
+  ]);
+
+  const project = normalizeProjectSection(parsed.project);
+  project.items = project.items.map((item) => ({
+    ...item,
+    images: item.images.map((img) => (img === "/foodeat.jpg" ? "/foodeat.webp" : img)),
+  }));
+
+  return {
+    hero: {
+      ...defaultPortfolioData.hero,
+      ...parsed.hero,
+      avatarUrl:
+        !parsed.hero?.avatarUrl || legacyAvatars.has(parsed.hero.avatarUrl)
+          ? defaultPortfolioData.hero.avatarUrl
+          : parsed.hero.avatarUrl,
+      avatarCutoutUrl:
+        !parsed.hero?.avatarCutoutUrl || legacyCutouts.has(parsed.hero.avatarCutoutUrl)
+          ? defaultPortfolioData.hero.avatarCutoutUrl
+          : parsed.hero.avatarCutoutUrl,
+      bio:
+        !parsed.hero?.bio ||
+        parsed.hero?.bio.includes("Motivated and detail-oriented .NET Developer passionate about building")
+          ? defaultPortfolioData.hero.bio
+          : parsed.hero.bio,
+    },
+    about: { ...defaultPortfolioData.about, ...parsed.about },
+    skills: { ...defaultPortfolioData.skills, ...parsed.skills },
+    project,
+    activity: {
+      ...defaultPortfolioData.activity,
+      ...(parsed.activity || {}),
+      leetcodeUsername:
+        !parsed.activity?.leetcodeUsername || parsed.activity?.leetcodeUsername === "Harsh200509"
+          ? defaultPortfolioData.activity.leetcodeUsername
+          : parsed.activity.leetcodeUsername,
+      githubUsername: !parsed.activity?.githubUsername
+        ? defaultPortfolioData.activity.githubUsername
+        : parsed.activity.githubUsername,
+    },
+    certification: { ...defaultPortfolioData.certification, ...parsed.certification },
+    contact: {
+      ...defaultPortfolioData.contact,
+      ...parsed.contact,
+      socials: { ...defaultPortfolioData.contact.socials, ...(parsed.contact?.socials || {}) },
+    },
+  };
+}

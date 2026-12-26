@@ -44,7 +44,9 @@ import { mergeWithDefaults } from "@/context/PortfolioContext";
 type TabKey = "hero" | "about" | "skills" | "project" | "activity" | "certification" | "contact";
 
 export default function AdminDashboard() {
-  const { data, hydrated, updateAll, resetToDefaults, exportJSON, importJSON } = usePortfolio();
+  const { data, hydrated, syncMode, saveToServer, resetOnServer, exportJSON, importJSON } =
+    usePortfolio();
+  const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState<PortfolioData>(data);
   const [activeTab, setActiveTab] = useState<TabKey>("hero");
   const [hasSaved, setHasSaved] = useState(false);
@@ -237,20 +239,36 @@ export default function AdminDashboard() {
     }
   };
 
-  // Sync state if context changes externally
-  const handleSave = () => {
-    if (!updateAll(formData)) {
-      toast.error("Could not save — browser storage is full. Try fewer or smaller images.");
-      return;
+  // Sync state with both browser storage AND cloud/server backend (/api/portfolio)
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const result = await saveToServer(formData);
+      if (!result.localOk && !result.cloudOk) {
+        toast.error("Could not save — browser storage is full and server sync failed.");
+        return;
+      }
+      setHasSaved(true);
+      if (result.cloudOk) {
+        const label =
+          result.mode === "kv"
+            ? "Upstash/Vercel KV"
+            : result.mode === "supabase"
+              ? "Supabase"
+              : "local server file";
+        toast.success(`Saved & synced live via ${label}! Mobile + Desktop updated.`);
+      } else {
+        toast.success("Saved in this browser. Connect KV/Supabase on Vercel for mobile sync.");
+      }
+      setTimeout(() => setHasSaved(false), 2500);
+    } finally {
+      setIsSaving(false);
     }
-    setHasSaved(true);
-    toast.success("Portfolio updated successfully! Live changes applied.");
-    setTimeout(() => setHasSaved(false), 2500);
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (window.confirm("Are you sure you want to reset all portfolio data to default settings?")) {
-      resetToDefaults();
+      await resetOnServer();
       setFormData(defaultPortfolioData);
       toast.info("All sections reset to original default data.");
     }
@@ -325,6 +343,34 @@ export default function AdminDashboard() {
                 <span className="rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-primary-foreground">
                   Admin
                 </span>
+                <span
+                  className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                    syncMode === "kv" || syncMode === "supabase"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500"
+                      : syncMode === "local-file"
+                        ? "border-sky-500/40 bg-sky-500/10 text-sky-500"
+                        : "border-amber-500/40 bg-amber-500/10 text-amber-500"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      syncMode === "kv" || syncMode === "supabase"
+                        ? "bg-emerald-500"
+                        : syncMode === "local-file"
+                          ? "bg-sky-500"
+                          : "bg-amber-500"
+                    }`}
+                  />
+                  {syncMode === "kv"
+                    ? "KV Live"
+                    : syncMode === "supabase"
+                      ? "Cloud Live"
+                      : syncMode === "local-file"
+                        ? "Server File"
+                        : syncMode === "loading"
+                          ? "Syncing..."
+                          : "Browser Only"}
+                </span>
               </div>
               <p className="text-[11px] text-muted-foreground">Portfolio Content Management</p>
             </div>
@@ -379,11 +425,18 @@ export default function AdminDashboard() {
             <motion.button
               whileTap={{ scale: 0.96 }}
               type="button"
+              disabled={isSaving}
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary-foreground transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
             >
-              {hasSaved ? <Check className="h-4 w-4 text-emerald-400" /> : <Save className="h-4 w-4" />}
-              <span>{hasSaved ? "Saved" : "Save All"}</span>
+              {isSaving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : hasSaved ? (
+                <Check className="h-4 w-4 text-emerald-400" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              <span>{isSaving ? "Saving" : hasSaved ? "Saved" : "Save All"}</span>
             </motion.button>
           </div>
         </div>

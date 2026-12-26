@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Plus, Trash2 } from "lucide-react";
+import { usePortfolio } from "@/context/PortfolioContext";
 import {
   createProjectItem,
   type PortfolioData,
@@ -31,6 +32,7 @@ export function ProjectsEditor({
   value: ProjectSection;
   onChange: (next: ProjectSection) => void;
 }) {
+  const { syncMode } = usePortfolio();
   const [openId, setOpenId] = useState<string | null>(value.items[0]?.id ?? null);
 
   const setItems = (items: ProjectItem[]) => onChange({ ...value, items });
@@ -71,10 +73,18 @@ export function ProjectsEditor({
               Each project becomes a sticky card that stacks on scroll. Order here = order on the
               site.
             </p>
-            <p className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
-              Note: Admin changes save in this browser only (localStorage). To show new projects on
-              mobile &amp; for all visitors, export JSON and update <code>portfolioDefaults.ts</code>{" "}
-              (or connect a cloud database).
+            <p
+              className={`mt-2 rounded-xl border px-3 py-2 text-[11px] ${
+                syncMode === "kv" || syncMode === "supabase" || syncMode === "local-file"
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+              }`}
+            >
+              {syncMode === "kv" || syncMode === "supabase"
+                ? "Connected: changes saved here sync live to mobile & desktop for all visitors."
+                : syncMode === "local-file"
+                  ? "Connected to local server file (/api/portfolio). Add KV or Supabase env vars on Vercel for live cloud sync."
+                  : "Browser storage mode. Add Upstash/Vercel KV or Supabase env vars on Vercel to sync mobile & desktop live."}
             </p>
           </div>
           <button
