@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState, type ReactNode } from "react";
+import { IntroCounter } from "./IntroCounter";
 
 const GsapMotion = dynamic(
   () => import("./GsapMotion").then((m) => m.GsapMotion),
@@ -92,6 +93,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <IntroCounter />
       {enableMotion && <GsapMotion />}
       {children}
     </>
