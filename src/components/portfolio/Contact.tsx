@@ -38,12 +38,7 @@ export function Contact() {
                 </span>
                 <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-white/0 via-white/20 to-white/0 transition-transform duration-700 ease-out group-hover:translate-x-full" aria-hidden="true" />
               </a>
-              <a
-                href={`tel:${contact.phone.replace(/\s+/g, "")}`}
-                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-border px-4 py-2.5 sm:px-6 sm:py-3.5 text-xs font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] transition-[transform,background-color,border-color] duration-200 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 hover:bg-secondary hover:border-foreground/30 flex-1 sm:flex-initial"
-              >
-                Let&apos;s connect
-              </a>
+
             </div>
 
             <div data-gsap="social-row" className="mt-5 sm:mt-7 flex flex-wrap items-center gap-1.5 sm:gap-2.5">
