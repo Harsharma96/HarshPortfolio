@@ -424,6 +424,10 @@
   animation: spider-bob 4.2s ease-in-out infinite;
 }
 
+.footer-letter:hover {
+  color: var(--accent-a);
+}
+
 .animate-grid-drift {
   animation: mobile-grid-drift 18s ease-in-out infinite;
 }

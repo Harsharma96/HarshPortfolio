@@ -268,13 +268,42 @@ export function GsapMotion() {
           ...clear,
         });
 
-        /* ── 8. FOOTER (Scrubbed smooth vertical settle) ─────── */
+        /* ── 8. FOOTER (Monumental letter-by-letter wave!) ───── */
         gsap.from("[data-gsap='footer-card']", {
-          y: 26,
+          y: 28,
           opacity: 0,
           duration: 0.65,
           ease: "power3.out",
           scrollTrigger: st("footer", "top 95%"),
+          ...clear,
+        });
+        gsap.from("[data-gsap='footer-email']", {
+          x: -sideSoft,
+          opacity: 0,
+          duration: 0.65,
+          delay: 0.08,
+          ease: "power3.out",
+          scrollTrigger: st("footer", "top 90%"),
+          ...clear,
+        });
+        gsap.from("[data-gsap='footer-col']", {
+          y: 20,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.08,
+          delay: 0.1,
+          ease: "power3.out",
+          scrollTrigger: st("footer", "top 90%"),
+          ...clear,
+        });
+        gsap.from("[data-gsap='footer-letter']", {
+          yPercent: 115,
+          rotateZ: -5,
+          duration: 0.85,
+          stagger: 0.075,
+          delay: 0.12,
+          ease: "power4.out",
+          scrollTrigger: st("footer", "top 86%"),
           ...clear,
         });
 
