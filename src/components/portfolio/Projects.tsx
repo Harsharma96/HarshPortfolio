@@ -6,8 +6,8 @@ import { Card, Reveal, SectionHeading } from "./Reveal";
 import { usePortfolio } from "@/context/PortfolioContext";
 import type { ProjectItem, ProjectVisual } from "@/data/portfolioDefaults";
 
-const ACCENT = "#f43f6e";
-const ACCENT_2 = "#5b6cff";
+const ACCENT = "var(--accent-a)";
+const ACCENT_2 = "var(--accent-b)";
 const VISUALS: Exclude<ProjectVisual, "auto">[] = ["dashboard", "modules", "mobile", "landing"];
 const ENTRY_PER_CARD = 0.38;
 

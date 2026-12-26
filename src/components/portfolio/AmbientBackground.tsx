@@ -79,27 +79,27 @@ export function AmbientBackground() {
         ref={orb1Ref}
         style={{
           background:
-            "radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(99,102,241,0.08) 45%, transparent 72%)",
+            "radial-gradient(circle, var(--accent-a-soft) 0%, transparent 70%)",
         }}
-        className="absolute -top-[18%] left-[5%] h-[420px] w-[420px] md:h-[600px] md:w-[600px] rounded-full"
+        className="absolute -top-[18%] left-[5%] h-[460px] w-[460px] md:h-[640px] md:w-[640px] rounded-full transition-[background] duration-500"
       />
 
       <div
         ref={orb2Ref}
         style={{
           background:
-            "radial-gradient(circle, rgba(168,85,247,0.13) 0%, rgba(236,72,153,0.06) 45%, transparent 72%)",
+            "radial-gradient(circle, var(--accent-b-soft) 0%, transparent 70%)",
         }}
-        className="absolute top-[30%] -right-[12%] h-[420px] w-[420px] md:h-[640px] md:w-[640px] rounded-full"
+        className="absolute top-[28%] -right-[12%] h-[460px] w-[460px] md:h-[660px] md:w-[660px] rounded-full transition-[background] duration-500"
       />
 
       <div
         ref={orb3Ref}
         style={{
           background:
-            "radial-gradient(circle, rgba(52,211,153,0.14) 0%, rgba(20,184,166,0.07) 45%, transparent 72%)",
+            "radial-gradient(circle, var(--accent-c-soft) 0%, transparent 70%)",
         }}
-        className="absolute bottom-[0%] left-[15%] h-[420px] w-[420px] md:h-[600px] md:w-[600px] rounded-full"
+        className="absolute bottom-[0%] left-[15%] h-[460px] w-[460px] md:h-[620px] md:w-[620px] rounded-full transition-[background] duration-500"
       />
     </div>
   );

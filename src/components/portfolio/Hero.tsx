@@ -67,11 +67,17 @@ export function Hero() {
                   {words.map((w, i) => (
                     <span
                       key={`${w}-${i}`}
-                      style={{ animationDelay: `${i * 75}ms` }}
+                      style={{
+                        animationDelay: `${i * 75}ms`,
+                        ...(w.includes("Harsh")
+                          ? {
+                              backgroundImage:
+                                "linear-gradient(120deg, var(--foreground) 0%, var(--accent-a) 55%, var(--accent-b) 100%)",
+                            }
+                          : {}),
+                      }}
                       className={`hero-word-anim mr-1 sm:mr-3 inline-block transition-transform duration-200 hover:-translate-y-0.5 ${
-                        w.includes("Harsh")
-                          ? "bg-gradient-to-r from-foreground via-foreground/90 to-primary/80 bg-clip-text text-transparent"
-                          : ""
+                        w.includes("Harsh") ? "bg-clip-text text-transparent" : ""
                       }`}
                     >
                       {w}

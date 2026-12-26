@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
 const links = [
   { label: "Home", href: "#home" },
@@ -75,7 +76,7 @@ export function Navbar() {
             <span className="text-primary">.</span>
           </a>
 
-          <ul className="hidden shrink-0 items-center gap-7 md:flex">
+          <ul className="hidden shrink-0 items-center gap-6 md:flex">
             {links.map((l) => {
               const isActive = activeSection === l.href.replace("#", "");
               return (
@@ -91,7 +92,8 @@ export function Navbar() {
                   >
                     {l.label}
                     <span
-                      className={`absolute -bottom-1 left-0 h-[2px] w-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out ${
+                      style={{ background: "linear-gradient(90deg, var(--accent-a), var(--accent-b))" }}
+                      className={`absolute -bottom-1 left-0 h-[2px] w-full origin-left rounded-full transition-transform duration-300 ease-out ${
                         isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                       }`}
                     />
@@ -99,17 +101,23 @@ export function Navbar() {
                 </li>
               );
             })}
+            <li>
+              <ThemeSwitcher />
+            </li>
           </ul>
 
-          <button
-            type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border/60 bg-background/80 text-foreground transition-colors hover:bg-secondary/70 active:scale-95 md:hidden cursor-pointer"
-          >
-            {open ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-          </button>
+          <div className="flex items-center gap-1.5 md:hidden">
+            <ThemeSwitcher />
+            <button
+              type="button"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary/70 active:scale-95 cursor-pointer"
+            >
+              {open ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
 
         <div

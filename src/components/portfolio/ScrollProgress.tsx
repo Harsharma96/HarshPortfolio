@@ -85,8 +85,11 @@ export function ScrollProgress() {
       <div className="fixed inset-x-0 top-0 z-[100] h-[3px] bg-transparent pointer-events-none">
         <div
           ref={barRef}
-          style={{ transform: "scale3d(0, 1, 1)" }}
-          className="h-full w-full origin-left bg-gradient-to-r from-emerald-400 via-sky-400 to-primary will-change-transform"
+          style={{
+            transform: "scale3d(0, 1, 1)",
+            background: "linear-gradient(90deg, var(--accent-a), var(--accent-b))",
+          }}
+          className="h-full w-full origin-left will-change-transform"
         />
       </div>
 
