@@ -23,9 +23,11 @@ export function GsapMotion() {
         };
         if (!motionOk) return;
 
-        // Clear any leftover inline transform on completion for crisp hover transitions
+        // Responsive slide distance: crisp and expressive on desktop, safe & snappy on mobile
+        const side = isDesktop ? 56 : 26;
+        const sideSoft = isDesktop ? 38 : 20;
         const clear = { clearProps: "transform,opacity" };
-        const st = (trigger: string | Element, start = "top 86%") => ({
+        const st = (trigger: string | Element, start = "top 88%") => ({
           trigger,
           start,
           once: true,
@@ -33,40 +35,43 @@ export function GsapMotion() {
 
         /* ── 1. NAVBAR ───────────────────────────────────────── */
         gsap.from("[data-gsap='nav-bar']", {
-          y: -14,
+          y: -16,
           duration: 0.55,
           ease: "power3.out",
           ...clear,
         });
 
-        /* ── 2. HERO (LCP-safe: opacity stays 1 so LCP is instant!) ── */
+        /* ── 2. HERO (Left Portrait ↔ Right Stack, LCP-safe opacity: 1) ── */
         gsap.from("[data-gsap='hero-portrait']", {
-          y: 16,
-          scale: 0.97,
+          x: -sideSoft,
+          scale: 0.96,
           duration: 0.72,
           ease: "power3.out",
           ...clear,
         });
         gsap.from("[data-gsap='hero-card']", {
-          y: 18,
+          y: 22,
+          scale: 0.98,
           duration: 0.68,
-          delay: 0.06,
+          delay: 0.05,
           ease: "power3.out",
           ...clear,
         });
         gsap.from("[data-gsap='hero-stack']", {
-          y: 18,
-          duration: 0.68,
-          delay: 0.12,
+          x: sideSoft,
+          scale: 0.96,
+          duration: 0.72,
+          delay: 0.08,
           ease: "power3.out",
           ...clear,
         });
         gsap.from("[data-gsap='hero-pill']", {
-          y: 12,
+          x: (i: number) => (i % 2 === 0 ? -18 : 18),
+          y: 8,
           scale: 0.94,
           duration: 0.45,
           stagger: 0.045,
-          delay: 0.18,
+          delay: 0.16,
           ease: "power2.out",
           ...clear,
         });
@@ -106,77 +111,76 @@ export function GsapMotion() {
           });
         }
 
-        /* ── 3. ABOUT ────────────────────────────────────────── */
+        /* ── 3. ABOUT (Right-sliding paragraphs + L/Center/R stats) ── */
         gsap.from("[data-gsap='about-para']", {
-          y: 22,
+          x: sideSoft,
           opacity: 0,
           duration: 0.65,
-          stagger: 0.09,
+          stagger: 0.1,
           ease: "power3.out",
           scrollTrigger: st("#about"),
           ...clear,
         });
         gsap.from("[data-gsap='about-stat']", {
-          y: 28,
+          x: (i: number) => (i === 0 ? -sideSoft : i === 2 ? sideSoft : 0),
+          y: (i: number) => (i === 1 ? 28 : 10),
           opacity: 0,
           scale: 0.94,
-          duration: 0.6,
+          duration: 0.62,
           stagger: 0.09,
-          ease: "back.out(1.25)",
-          scrollTrigger: st("[data-gsap='about-stats']", "top 88%"),
+          ease: "power3.out",
+          scrollTrigger: st("[data-gsap='about-stats']", "top 90%"),
           ...clear,
         });
 
-        /* ── 4. SKILLS ───────────────────────────────────────── */
+        /* ── 4. SKILLS (Alternating Left ↔ Right card fan-in) ── */
         gsap.from("[data-gsap='skill-card']", {
-          y: 28,
+          x: (i: number) => (i % 2 === 0 ? -sideSoft : sideSoft),
+          y: 18,
           opacity: 0,
           scale: 0.95,
-          duration: 0.58,
-          stagger: 0.065,
+          duration: 0.6,
+          stagger: 0.07,
           ease: "power3.out",
           scrollTrigger: st("#skills"),
           ...clear,
         });
         gsap.from("[data-gsap='skill-item']", {
-          x: -8,
+          x: (i: number) => (i % 2 === 0 ? -12 : 12),
           opacity: 0,
-          duration: 0.4,
+          duration: 0.42,
           stagger: 0.025,
           ease: "power2.out",
-          scrollTrigger: st("#skills", "top 80%"),
+          scrollTrigger: st("#skills", "top 82%"),
           ...clear,
         });
 
-        /* ── 5. ACTIVITY (GitHub & LeetCode + Counter Roll!) ── */
+        /* ── 5. ACTIVITY (Strong opposing Left ↔ Right + Count-up) ── */
         gsap.from("[data-gsap='activity-left']", {
-          x: isDesktop ? -26 : 0,
-          y: isDesktop ? 0 : 22,
+          x: -side,
           opacity: 0,
-          duration: 0.7,
+          duration: 0.72,
           ease: "power3.out",
           scrollTrigger: st("#activity"),
           ...clear,
         });
         gsap.from("[data-gsap='activity-right']", {
-          x: isDesktop ? 26 : 0,
-          y: isDesktop ? 0 : 22,
+          x: side,
           opacity: 0,
-          duration: 0.7,
-          delay: 0.08,
+          duration: 0.72,
+          delay: 0.06,
           ease: "power3.out",
           scrollTrigger: st("#activity"),
           ...clear,
         });
 
-        // Smooth animated number count-up for numeric counters
         document.querySelectorAll<HTMLElement>("[data-gsap='count-up']").forEach((el) => {
           const target = Number(el.dataset.target || el.textContent?.replace(/[^\d]/g, "") || 0);
           if (!Number.isFinite(target) || target <= 0) return;
           const counter = { val: 0 };
           gsap.to(counter, {
             val: target,
-            duration: 1.1,
+            duration: 1.15,
             ease: "power2.out",
             scrollTrigger: st(el, "top 92%"),
             onUpdate: () => {
@@ -185,98 +189,118 @@ export function GsapMotion() {
           });
         });
 
-        /* ── 5b. PROJECTS HEADER ─────────────────────────────── */
+        /* ── 5b. PROJECTS HEADER (Slide from Left) ───────────── */
         gsap.from("[data-gsap='projects-header']", {
-          y: 26,
+          x: -sideSoft,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.68,
           ease: "power3.out",
           scrollTrigger: st("#work"),
           ...clear,
         });
 
-        /* ── 6. CERTIFICATION & MINDSET ──────────────────────── */
+        /* ── 6. CERTIFICATION (Left) ↔ MINDSET (Right) ───────── */
         gsap.from("[data-gsap='cert-card']", {
-          y: 26,
+          x: -side,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.7,
           ease: "power3.out",
           scrollTrigger: st("[data-gsap='cert-section']"),
           ...clear,
         });
         gsap.from("[data-gsap='cert-topic']", {
-          y: 12,
+          x: (i: number) => (i % 2 === 0 ? -14 : 14),
           opacity: 0,
-          scale: 0.9,
+          scale: 0.92,
           duration: 0.42,
           stagger: 0.04,
-          ease: "back.out(1.4)",
+          ease: "back.out(1.3)",
           scrollTrigger: st("[data-gsap='cert-section']", "top 82%"),
           ...clear,
         });
         gsap.from("[data-gsap='mindset-card']", {
-          y: 28,
+          x: side,
           opacity: 0,
-          scale: 0.95,
-          duration: 0.7,
-          delay: 0.08,
+          scale: 0.96,
+          duration: 0.72,
+          delay: 0.06,
           ease: "power3.out",
           scrollTrigger: st("[data-gsap='cert-section']"),
           ...clear,
         });
         gsap.from("[data-gsap='mantra-word']", {
-          y: 10,
+          x: 16,
           opacity: 0,
-          duration: 0.4,
-          stagger: 0.07,
-          delay: 0.2,
+          duration: 0.42,
+          stagger: 0.065,
+          delay: 0.18,
           ease: "power2.out",
-          scrollTrigger: st("[data-gsap='cert-section']", "top 80%"),
+          scrollTrigger: st("[data-gsap='cert-section']", "top 82%"),
           ...clear,
         });
 
-        /* ── 7. CONTACT ──────────────────────────────────────── */
+        /* ── 7. CONTACT (Main Left ↔ Details Right) ──────────── */
         gsap.from("[data-gsap='contact-main']", {
-          y: 26,
+          x: -side,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.7,
           ease: "power3.out",
           scrollTrigger: st("#contact"),
           ...clear,
         });
         gsap.from("[data-gsap='contact-detail']", {
-          x: isDesktop ? 24 : 0,
-          y: isDesktop ? 0 : 18,
+          x: side,
           opacity: 0,
-          duration: 0.55,
+          duration: 0.58,
           stagger: 0.09,
           ease: "power3.out",
           scrollTrigger: st("#contact"),
           ...clear,
         });
         gsap.from("[data-gsap='social-pill']", {
-          y: 12,
+          x: (i: number) => (i % 2 === 0 ? -14 : 14),
           opacity: 0,
           scale: 0.9,
-          duration: 0.42,
+          duration: 0.44,
           stagger: 0.05,
-          ease: "back.out(1.5)",
-          scrollTrigger: st("[data-gsap='social-row']", "top 92%"),
+          ease: "back.out(1.4)",
+          scrollTrigger: st("[data-gsap='social-row']", "top 94%"),
           ...clear,
         });
 
-        /* ── 8. FOOTER ───────────────────────────────────────── */
+        /* ── 8. FOOTER (Scrubbed smooth vertical settle) ─────── */
         gsap.from("[data-gsap='footer-card']", {
-          y: 22,
+          y: 26,
           opacity: 0,
-          duration: 0.6,
+          duration: 0.65,
           ease: "power3.out",
-          scrollTrigger: st("footer", "top 94%"),
+          scrollTrigger: st("footer", "top 95%"),
           ...clear,
         });
 
-        // Refresh ScrollTrigger positions once fonts/images settle
-        const refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 400);
+        /* ── 9. CONTINUOUS SCROLL-SCRUB PARALLAX DEPTH ───────── */
+        // Gives a silky scroll-linked GSAP feel on BOTH mobile and desktop
+        const scrubSections = ["#about", "#skills", "#activity", "[data-gsap='cert-section']", "#contact"];
+        scrubSections.forEach((selector) => {
+          const el = document.querySelector(selector);
+          if (!el) return;
+          gsap.fromTo(
+            el,
+            { y: isDesktop ? 22 : 12 },
+            {
+              y: isDesktop ? -16 : -8,
+              ease: "none",
+              scrollTrigger: {
+                trigger: el,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.55,
+              },
+            }
+          );
+        });
+
+        const refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 350);
 
         return () => {
           clearTimeout(refreshTimer);
