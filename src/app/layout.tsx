@@ -136,7 +136,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-foreground selection:text-background">
+      <body className="min-h-screen bg-background text-foreground antialiased">
         <PortfolioProvider>{children}</PortfolioProvider>
       </body>
     </html>

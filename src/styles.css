@@ -228,6 +228,35 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  ::selection {
+    background-color: var(--accent-a);
+    color: #ffffff;
+  }
+
+  ::-moz-selection {
+    background-color: var(--accent-a);
+    color: #ffffff;
+  }
+
+  @keyframes sunset-click-flash {
+    0% {
+      color: var(--accent-a);
+    }
+    45% {
+      color: var(--accent-b);
+    }
+    100% {
+      color: var(--accent-a);
+    }
+  }
+
+  .sunset-text-pop {
+    color: var(--accent-a) !important;
+    -webkit-text-fill-color: var(--accent-a) !important;
+    animation: sunset-click-flash 650ms ease-out both;
+    transition: color 240ms ease;
+  }
+
   a,
   button {
     touch-action: manipulation;
