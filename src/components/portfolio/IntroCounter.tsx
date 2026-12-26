@@ -159,15 +159,18 @@ export function IntroCounter() {
           <span
             ref={numRef}
             className="font-[family-name:var(--font-sans)] font-extrabold tabular-nums tracking-[-0.06em] text-white"
-            style={{ fontSize: "clamp(4.75rem, 23vw, 13.5rem)" }}
+            style={{
+              fontSize: "clamp(4.75rem, 23vw, 13.5rem)",
+              textShadow:
+                "0 2px 0 #be123c, 0 4px 0 #9f1239, 0 6px 0 #7c2d12, 0 8px 0 #450a0a",
+            }}
           >
             00
           </span>
           <span
-            className="ml-1 font-[family-name:var(--font-sans)] font-extrabold leading-none"
+            className="sunset-3d-text ml-1.5 font-[family-name:var(--font-sans)] font-extrabold leading-none"
             style={{
-              fontSize: "clamp(1.6rem, 6vw, 4rem)",
-              color: "var(--accent-a)",
+              fontSize: "clamp(1.7rem, 6.2vw, 4.2rem)",
             }}
           >
             %

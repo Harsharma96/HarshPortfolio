@@ -104,9 +104,10 @@
   --shadow-lift: none;
   --accent-a: #f43f5e;
   --accent-b: #f97316;
-  --accent-a-soft: rgba(244, 63, 94, 0.14);
-  --accent-b-soft: rgba(249, 115, 22, 0.12);
-  --accent-c-soft: rgba(251, 191, 36, 0.1);
+  --accent-c: #fbbf24;
+  --accent-a-soft: rgba(244, 63, 94, 0.16);
+  --accent-b-soft: rgba(249, 115, 22, 0.14);
+  --accent-c-soft: rgba(251, 191, 36, 0.11);
 }
 
 .dark {
@@ -179,9 +180,10 @@
 :root[data-accent="sunset"] {
   --accent-a: #f43f5e;
   --accent-b: #f97316;
-  --accent-a-soft: rgba(244, 63, 94, 0.14);
-  --accent-b-soft: rgba(249, 115, 22, 0.12);
-  --accent-c-soft: rgba(251, 191, 36, 0.1);
+  --accent-c: #fbbf24;
+  --accent-a-soft: rgba(244, 63, 94, 0.16);
+  --accent-b-soft: rgba(249, 115, 22, 0.14);
+  --accent-c-soft: rgba(251, 191, 36, 0.11);
 }
 .dark[data-accent="sunset"] {
   --accent-a-soft: rgba(251, 113, 133, 0.22);
@@ -240,12 +242,19 @@
 
   @keyframes sunset-click-flash {
     0% {
+      transform: perspective(600px) translate3d(0, 0, 0) rotateX(0deg);
       color: var(--accent-a);
     }
-    45% {
+    28% {
+      transform: perspective(600px) translate3d(0, -3px, 14px) rotateX(12deg);
       color: var(--accent-b);
     }
+    62% {
+      transform: perspective(600px) translate3d(0, -1px, 6px) rotateX(4deg);
+      color: var(--accent-c);
+    }
     100% {
+      transform: perspective(600px) translate3d(0, 0, 0) rotateX(0deg);
       color: var(--accent-a);
     }
   }
@@ -253,8 +262,22 @@
   .sunset-text-pop {
     color: var(--accent-a) !important;
     -webkit-text-fill-color: var(--accent-a) !important;
-    animation: sunset-click-flash 650ms ease-out both;
+    text-shadow:
+      0 1px 0 #9f1239,
+      0 2px 0 #7c2d12,
+      0 3px 0 #4c0519;
+    animation: sunset-click-flash 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
     transition: color 240ms ease;
+  }
+
+  .sunset-3d-text {
+    color: #f43f5e;
+    text-shadow:
+      0 1px 0 #be123c,
+      0 2px 0 #9f1239,
+      0 3px 0 #7c2d12,
+      0 4px 0 #581c0c,
+      0 5px 0 #3b0712;
   }
 
   a,

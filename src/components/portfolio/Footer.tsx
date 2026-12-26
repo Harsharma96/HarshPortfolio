@@ -203,7 +203,7 @@ function CinematicWordmark({ name }: { name: string }) {
           style={{
             ...fontSizeStyle,
             backgroundImage:
-              "linear-gradient(115deg, var(--accent-a) 0%, var(--accent-b) 55%, var(--accent-a) 100%)",
+              "linear-gradient(115deg, #f43f5e 0%, #f97316 48%, #fbbf24 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             color: "transparent",
