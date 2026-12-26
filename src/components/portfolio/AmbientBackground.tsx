@@ -8,11 +8,6 @@ const InteractiveJaalBackground = dynamic(
   { ssr: false }
 );
 
-const MouseColorFlow = dynamic(
-  () => import("./MouseColorFlow").then((m) => m.MouseColorFlow),
-  { ssr: false }
-);
-
 export function AmbientBackground() {
   const orb1Ref = useRef<HTMLDivElement | null>(null);
   const orb2Ref = useRef<HTMLDivElement | null>(null);
@@ -89,9 +84,6 @@ export function AmbientBackground() {
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Minimalist ambient color flow behind cards & jaal (desktop only, zero TBT) */}
-      {mountJaal && <MouseColorFlow />}
-
       {/* Only mounts (and downloads chunk) on desktop after TBT window */}
       {mountJaal && <InteractiveJaalBackground />}
 
