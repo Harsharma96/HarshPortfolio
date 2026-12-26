@@ -240,44 +240,27 @@
   animation: wire-progress-slide 4.5s ease-in-out infinite;
 }
 
-/* Lightweight GPU-only rotating border beam (avoids 300% -inset-[100%] texture bloat) */
+/* 100% GPU-composited rotating border beam (zero CPU paint, zero @property repaint) */
 .border-beam-ring {
   position: relative;
+  overflow: hidden;
 }
 
 .border-beam-ring::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
+  inset: -45%;
   background: conic-gradient(
-    from var(--beam-angle, 0deg),
+    from 0deg,
     transparent 0deg,
-    rgba(255, 255, 255, 0.55) 60deg,
-    transparent 120deg,
-    rgba(56, 189, 248, 0.35) 240deg,
-    transparent 360deg
+    rgba(255, 255, 255, 0.55) 55deg,
+    transparent 110deg,
+    rgba(56, 189, 248, 0.35) 235deg,
+    transparent 300deg
   );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
   pointer-events: none;
-  animation: beam-angle-spin 12s linear infinite;
-}
-
-@property --beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes beam-angle-spin {
-  to {
-    --beam-angle: 360deg;
-  }
+  will-change: transform;
+  animation: border-beam-rotate 16s linear infinite;
 }
 
 /* Pure CSS GPU-composited heading reveal: outline fills solid left-to-right on scroll */
